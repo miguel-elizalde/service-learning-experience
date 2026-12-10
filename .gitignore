@@ -16,3 +16,7 @@ coverage/
 .impeccable/config.local.json
 
 .claude/worktrees/
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/questions/
+.evidence/
