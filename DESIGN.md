@@ -55,7 +55,6 @@ typography:
     lineHeight: 1.6
 rounded:
   photo: "4px"
-  focus: "6px"
   panel: "8px"
   pill: "9999px"
 spacing:
@@ -83,7 +82,8 @@ components:
     textColor: "{colors.ink}"
     typography: "{typography.label}"
     rounded: "{rounded.pill}"
-    padding: "6px 12px"
+    padding: "0 16px"
+    height: "44px"
   section-menu-panel:
     backgroundColor: "{colors.ground}"
     rounded: "{rounded.panel}"
@@ -127,7 +127,7 @@ Density is calm and editorial: a single reading column capped at 40rem at every 
 
 The world refuses the charity-site default (warm photos as decoration, hearts, a donate button) and the dark data-journalism opposite. Numbers are small and real, shown plainly as bags and bars.
 
-Motion is functional and closed: the hero's three-beat rise (title, then lines at 250ms, 550ms and a slower 1600ms third line at 1100ms), the route line drawing with the story, hours bars growing by width as they enter (the teal one over a longer range), bags dropping into the row in staggered groups, and the header progress bar on the root scroll timeline. The animations live inside `prefers-reduced-motion: no-preference`, the scroll-linked ones also need `animation-timeline` support, and content is visible by default. The route line and the progress bar follow scroll position at every motion setting; under reduced motion they jump to position with no tween, because their transitions are `motion-safe` only.
+Motion is functional and closed: the hero's three-beat rise (title, then lines at 250ms, 550ms and a slower 1600ms third line at 1100ms), the route line drawing with the story, hours bars growing by width together on one shared view timeline (so the 2h : 6h+ : 2h ratio is true on every frame), bags dropping into the row in staggered groups, and the header progress bar on the root scroll timeline. The animations live inside `prefers-reduced-motion: no-preference`, the scroll-linked ones also need `animation-timeline` support, and content is visible by default. The route line and the progress bar follow scroll position at every motion setting; under reduced motion they jump to position with no tween, because their transitions are `motion-safe` only.
 
 **Key Characteristics:**
 - One accent, teal, reserved for the journey and the slow part.
@@ -170,7 +170,7 @@ A cool, nearly colorless paper-and-ink palette with one deep teal that means "th
 - **Emphasis** (1.25rem mobile to 1.5rem from md, full ink): lead sentences. At 500: the bag-count finding, the lead of Every side, and the call to action's first paragraph (1.625 line-height). At 400 with a 1.625 line-height: the opening Forester story.
 - **Title** (600, 1.25rem, tight tracking): change-row titles. Smaller sub-heads (labeled-block labels, column heads) are 600 at body size.
 - **Body** (400, 1.0625rem mobile to 1.125rem from md, 1.7): all prose, inside a 40rem column (about 70ch). Paragraphs 20px apart. Paragraphs, list items and captions use `text-wrap: pretty`.
-- **Label** (400, 0.875rem): figure captions, header nav, the Sections menu button, Question labels, footer. Question labels are `h3` elements: "Question N" in 600 ink tabular figures, then the question in muted. Strip station names are 0.75rem 600.
+- **Label** (400, 0.875rem): figure captions, header nav, the Sections menu button, Question labels, footer. Question labels are `h3` elements: "Question N" in 600 ink tabular figures, then the question in muted; below sm "Question N" sits on its own line. Prose keeps numbers with their units ("11.3 million", "2 hours") on one line. Strip station names are 0.75rem 600.
 
 Column heads in The questions are the paper's own sentences, not invented labels. Numbered lists set their numbers as 600 tabular-number spans in a 1.5rem column, never as list markers. Questions are numbered 1 to 5 across the page: the starting list counts 1 to 3, the changed list continues at 4 and 5, and the Question labels in the findings use the same numbers. References render as APA: titles in italics, URLs as ink links with a rule underline (4px offset) that turns ink on hover; Sources sits at 1rem with a hanging indent.
 
@@ -185,14 +185,14 @@ The hero is top-aligned, not vertically centered: 64px above the title (112px fr
 
 Chapters set their own pace (top space, title size, space from title to body, space between blocks):
 - **Open** (The problem): 64px / 96px from md, 40px to body, 48px blocks.
-- **Steady** (The questions, Before you donate): 112px / 160px, 40px, 48px blocks.
+- **Steady** (The questions, Finish line): 112px / 160px, 40px, 48px blocks.
 - **Slow** (What I found): 144px / 224px, 96px / 144px below, 48px to body, 64px / 96px blocks. The findings get the most air because they are the slow part.
 - **Tight** (Every side, What I'd change): 80px / 112px, smaller title, 32px to body, 40px blocks.
 - **Back** (Sources): 128px / 192px of margin, then a 1px rule, 40px, a 1.5rem title, 1rem text, 32px blocks.
 
 From md, labeled blocks and the change rows share one two-column label grid with a 10rem label column and a 32px gap, so their labels align down the page; the questions sit in two columns. The call to action is set off by 32px (64px from md) of extra space.
 
-The sticky header's title row is 56px tall. Its title link is invisible while the hero is the active section and appears (opacity, `motion-safe` transition) once the reader moves on. From lg the row holds the full section nav. Below lg it holds a Sections menu, and a second 56px row carries the route strip. Anchors offset by 96px so titles clear the header. The footer is a ruled row: the title linking back to the top, and the byline.
+The sticky header's title row is 56px tall. Its title link is invisible while the hero is the active section and appears (opacity, `motion-safe` transition) once the reader moves on. From lg the row holds the full section nav. Below lg it holds a Sections menu, and a second row (56px, 72px from md) carries the route strip, aligned with the title. The title link truncates and the menu button never wraps, so the row stays one line down to 320px. Anchors offset by 96px so titles clear the header. The footer sits outside `main`, under the reading column: a ruled row with the title linking back to the top, and the byline.
 
 ## Elevation & Depth
 
@@ -203,20 +203,20 @@ Flat, with no shadows anywhere. Depth comes from tone (ground vs ink) and hairli
 
 ## Shapes
 
-Round where it is a mark, square where it is structure. Station dots, bars and the skip link are fully round (pill), and so is the Sections menu button. Photos are 3:4 evidence with a slight 4px radius and a 1px rule ring. The Sections menu panel is the one bordered surface: 1px rule, 8px radius, ground fill, no shadow; its items take 6px corners on hover. Rules are 1px straight lines with square ends. The focus ring is a 3px teal outline, 3px offset, with a 6px radius.
+Round where it is a mark, square where it is structure. Station dots, bars and the skip link are fully round (pill), and so is the Sections menu button. Photos are 3:4 evidence with a slight 4px radius and a 1px rule ring. The Sections menu panel is the one bordered surface: 1px rule, 8px radius, ground fill, no shadow; its items take 6px corners on hover. Rules are 1px straight lines with square ends. The focus ring is a 3px teal outline, 3px offset, following each element's own radius (pills stay pills).
 
 ## Components
 
 ### Progress Header
 Quiet wayfinding that stays out of the story.
-- **Shape:** full-width sticky bar, solid ground, 1px rule bottom border. A 56px title row; below lg a second 56px row carries the route strip (see Route Map).
-- **Content:** the title as a home link (600, tight); from lg an ordered list of the seven chapter links in label type, muted at rest, ink on hover, ink and 600 for the current one (`aria-current="step"`).
+- **Shape:** full-width sticky bar, solid ground, 1px rule bottom border. A 56px title row; below lg a second row (56px, 72px from md) carries the route strip (see Route Map).
+- **Content:** the title as a home link (600, tight); from lg an ordered list of the seven chapter links in label type, muted at rest, ink on hover, and ink with a 2px teal underline for the current one (`aria-current="step"`); weight never changes, so the row does not shift.
 - **Title link:** hidden (`invisible`, opacity 0) while the hero is active, then shown; the fade is `motion-safe`.
 - **Progress bar:** a 2px teal bar along the header's bottom edge, scaled from the left by `scaleX(active / (sections - 1))`, so it reads 0 at the top and 1 at Sources. With scroll-driven animation support (and motion allowed) it tracks the root scroll instead; otherwise it steps per section with a 500ms transform transition that is `motion-safe` only.
 
 ### Sections Menu
 The header nav below 1024px, built on native `details`/`summary`.
-- **Button:** a 1px rule pill in label type, ink text, 6px by 12px, showing "Sections" at the top and the current chapter's name after; a small chevron flips when open. The border turns ink on hover.
+- **Button:** a 1px rule pill in label type, ink text, 44px tall with 16px side padding, never wrapping, showing "Sections" at the top and the current chapter's name after (its accessible name keeps "Sections:" in front); a small chevron flips when open. The border turns ink on hover.
 - **Panel:** 240px wide, right-aligned under the button, ground fill, 1px rule border, 8px radius, 8px padding, no shadow. Links are muted, 10px by 12px, with a 40% rule fill and ink text on hover; the current one is ink and 600. Choosing a link closes the menu, and so do Escape (focus returns to the button) and a pointer press outside it.
 
 ### Route Map (signature)
@@ -224,9 +224,9 @@ The donation's journey, drawn by scroll. One component in two orientations, shar
 - **Track:** the full route in rule, dotted, so the unreached path is visible.
 - **Line:** the same path in teal, round caps and joins, revealed with stroke-dashoffset. Stores draws on load over 1400ms ease-out; after that, scroll updates ease over 150ms. Both transitions are `motion-safe`.
 - **Timing:** scroll keys pin lengths to anchors. The line reaches Pickup by The questions, Sort by What I found, finishes the coil at the hours chart, reaches Storage at Every side and Families at the end of the call to action.
-- **Stations:** circles on the line, Sort larger. Unreached: ground fill, rule ring. Reached: filled teal, with a 500ms color transition. Names are 600, ink when reached and muted before.
-- **Vertical (lg and up):** a 240 by 640 viewBox pinned in the right column. Track 3px dotted `1 10`, line 5px, coil amplitude 30, stop radius 9 (13 for Sort) with a 5px stroke. SVG labels beside each dot: name at 17px, detail line at 14px muted; Sort's label sits further out to clear the coil.
-- **Horizontal (below lg):** a 360 by 28 viewBox in a 28px band, with the names as HTML text (0.75rem, 600) in a 20px band underneath, all inside the header's second row with 24px side padding. Track 2px dotted `1 6`, line 3px, coil amplitude 9, stop radius 4.5 (6.5 for Sort) with a 3px stroke. The first name is start-aligned, the last end-aligned, the rest centered on their dot.
+- **Stations:** circles on the line, Sort larger. Unreached: ground fill, rule ring. Reached: filled teal, with a 500ms color transition (motion-safe only). Names are 600, ink when reached and muted before.
+- **Vertical (lg and up):** a 240 by 640 viewBox pinned in the right column. Track 3px dotted `1 10`, line 5px, coil amplitude 30, stop radius 9 (13 for Sort) with a 5px stroke. SVG labels beside each dot: name at 17px, and for the three timed stops (Pickup, Sort, Storage) a detail line at 14px muted; Sort's label sits further out to clear the coil.
+- **Horizontal (below lg):** a 360 by 28 viewBox in a 28px band, with the names as HTML text (0.75rem, 600) in a 20px band underneath, all inside the header's second row, aligned with the title, up to 22.5rem wide (30rem from md). Below 380px only Sort and the current stop show names. Track 2px dotted `1 6`, line 3px, coil amplitude 9, stop radius 4.5 (6.5 for Sort) with a 3px stroke. The first name is start-aligned, the last end-aligned, the rest centered on their dot.
 - **Reduced motion:** the line still follows scroll position and stations still fill as reached, in both orientations; only the tween is dropped, so the line jumps to its length.
 
 ### Flow Diagram
@@ -236,7 +236,7 @@ The same journey inline, as an ordered list labeled "How GOTH works": a column o
 A 1px rule, then a 600 ink `h3` (no bullet or ring) beside the prose in the shared 10rem label column from md, stacked below md. Labels name what the block is: Limits, Coordinator's advice, My rating, Conclusion, Critical thinking. A Question label can sit directly above one (Question 4 above Limits).
 
 ### Hours Chart
-A definition list of three rows: muted label in a 7.5rem column, then a 16px pill bar scaled to the longest value (80% max) and a 600 tabular value. Plain hours are ink; "at least" hours are teal with the last 15% masked to a fade, so "6h+" reads as open-ended.
+A definition list of three rows: muted label in a 7.5rem column, then a 16px pill bar scaled to the longest value (80% max) and a 600 tabular value. Plain hours are ink; "at least" hours are teal with the last 15% masked to a fade, so "6h+" reads as open-ended. Bars and values are hidden from screen readers, which hear "about 2 hours" and "more than 6 hours" instead.
 
 ### Bag Row
 Thirteen bag icons in one 13-column row (max 44rem, 6px gaps, 12px from md). Each bag is a tied trash bag: a round body with a knot and two ears. Usable bags are solid ink; the rest are muted, unfilled, dashed outlines (dash 5/3 below sm, 3/4 from sm, so the dashes stay legible at small sizes). Exposed to assistive tech as one image with the count as its label.
