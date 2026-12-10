@@ -17,6 +17,13 @@ import {
   type JourneyStop,
   type ScrollKey,
 } from "./donation-line.tsx";
+import {
+  BenefitRoute,
+  ChangesRoute,
+  CheckBeforeYouGive,
+  StorageFull,
+  ThrownOutHalved,
+} from "./illustrations.tsx";
 
 interface Section {
   readonly id: string;
@@ -711,17 +718,26 @@ export function StoryPage(): JSX.Element {
           </Chapter>
 
           <Chapter section={sectionById("sides")} pace="tight">
-            <Prose
-              paragraphs={sides.beneficiaries}
-              className="font-medium text-ink text-xl md:text-2xl"
-            />
+            <div className="space-y-6">
+              <Prose
+                paragraphs={sides.beneficiaries}
+                className="font-medium text-ink text-xl md:text-2xl"
+              />
+              <BenefitRoute />
+            </div>
             <div className="space-y-4">
               <QuestionLabel number={4} question={fourthQuestion} />
               <Labeled label="Limits">
-                <Prose paragraphs={sides.limits} />
+                <div className="space-y-6">
+                  <Prose paragraphs={sides.limits} />
+                  <StorageFull />
+                </div>
               </Labeled>
             </div>
-            <Prose paragraphs={sides.study} />
+            <div className="space-y-6">
+              <Prose paragraphs={sides.study} />
+              <ThrownOutHalved />
+            </div>
           </Chapter>
 
           <Chapter section={sectionById("changes")} pace="tight">
@@ -729,6 +745,7 @@ export function StoryPage(): JSX.Element {
             <Labeled label="Coordinator's advice">
               <Prose paragraphs={changes.intro} />
             </Labeled>
+            <ChangesRoute />
             <ol className="divide-y divide-rule border-rule border-t">
               {changes.items.map((item, index) => (
                 <li
@@ -765,6 +782,9 @@ export function StoryPage(): JSX.Element {
             </Labeled>
             <div className="pt-8 md:pt-16">
               <CallToAction paragraphs={finish.callToAction} />
+              <div className="mt-10">
+                <CheckBeforeYouGive />
+              </div>
               <span id="cta-end" aria-hidden="true" className="block" />
             </div>
           </Chapter>
