@@ -5,5 +5,29 @@
       "maxFindings": 5,
       "maxChars": 8000
     }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font-size",
+        "value": "17px",
+        "createdAt": "2026-12-10T15:57:22.075Z",
+        "reason": "Claude: SVG text in the route map's viewBox units, scaled with the map; DESIGN.md documents 17px stop names"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "12px",
+        "createdAt": "2026-12-10T15:57:22.081Z",
+        "reason": "Claude: SVG text in the phone route strip's viewBox units; DESIGN.md documents 12px strip labels"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "1.0625rem",
+        "createdAt": "2026-12-10T15:57:22.092Z",
+        "reason": "Claude: 17px phone body size, DESIGN.md body is 17 to 18px"
+      }
+    ]
   }
 }

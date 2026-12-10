@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "includes": [
+      "**",
+      "!.claude",
+      "!.impeccable",
+      "!dist",
+      "!public/fonts",
+      "!**/*.md"
+    ]
+  },
+  "css": { "parser": { "tailwindDirectives": true } },
+  "linter": { "enabled": false },
+  "formatter": { "indentStyle": "space" }
+}

@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/schibsted-grotesk-latin.woff2") format("woff2");
+}
+
+@theme {
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --color-ground: #f4f6f8;
+  --color-ink: #111418;
+  --color-muted: #4b5563;
+  --color-rule: #cbd5e1;
+  --color-line: #0f766e;
+}
+
+html {
+  background: var(--color-ground);
+  scrollbar-color: var(--color-rule) transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-line);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 2rem;
+    filter: blur(6px);
+  }
+}
+
+@keyframes photo-in {
+  from {
+    opacity: 0.2;
+    clip-path: inset(18% 10% 18% 10% round 1.5rem);
+    scale: 0.96;
+  }
+}
+
+@keyframes grow {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    translate: 0 -3rem;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+}
+
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .hero-title,
+  .hero-line {
+    animation: rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .hero-line:nth-child(1) {
+    animation-delay: 250ms;
+  }
+
+  .hero-line:nth-child(2) {
+    animation-delay: 550ms;
+  }
+
+  .hero-line:nth-child(3) {
+    animation-delay: 1100ms;
+    animation-duration: 1600ms;
+  }
+
+  @supports (animation-timeline: view()) {
+    .reveal,
+    .chapter-body > :first-child {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+
+    .reveal-photo {
+      animation: photo-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+
+    .hours-bar {
+      transform-origin: left;
+      animation: grow linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+
+    .hours-bar.bg-line {
+      animation-range: entry 20% cover 65%;
+    }
+
+    .bag-row .bag {
+      animation: drop linear both;
+      animation-timeline: view();
+    }
+
+    .bag-row .bag:nth-child(n) {
+      animation-range: entry 10% cover 40%;
+    }
+
+    .bag-row .bag:nth-child(even) {
+      animation-range: entry 20% cover 45%;
+    }
+
+    .bag-row .bag:nth-child(n + 11) {
+      animation-range: entry 40% cover 55%;
+    }
+
+    .flow .flow-step {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    .flow .flow-step:nth-child(3) {
+      animation-range: entry 20% cover 45%;
+    }
+
+    .progress {
+      transition: none;
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
