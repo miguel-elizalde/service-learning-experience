@@ -255,7 +255,7 @@ export function DonationLine({
         const largeRadius = slow ? 13 : 9;
         const cx = vertical ? layout.cross : along;
         const cy = vertical ? along : layout.cross;
-        const labelX = vertical ? cx + (slow ? 56 : 30) : cx;
+        const labelX = vertical ? cx + 48 : cx;
         const labelY = vertical ? cy - 2 : layout.height - 4;
         return (
           <g key={stop.label}>

@@ -7,7 +7,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "check": "biome check --linter-enabled=false . && oxlint --type-aware --type-check ."
+    "check": "biome check --linter-enabled=false . && oxlint --type-aware --type-check .",
+    "check:menu": "vite build && node scripts/check-menu.ts"
   },
   "dependencies": {
     "@tanstack/react-router": "1.170.46",
@@ -17,6 +18,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",

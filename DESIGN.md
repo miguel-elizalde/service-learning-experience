@@ -205,11 +205,11 @@ Chapters set their own pace (top space, title size, space from title to body, sp
 - **Tight** (Every side, What I'd change): 80px / 112px, the same title size, 32px to body, 40px blocks.
 - **Back** (References): 128px / 192px of margin, then a 1px rule, 40px, a 1.5rem title, 1rem text, 32px blocks.
 
-From md, labeled blocks and the change rows share one two-column label grid with a 10rem label column and a 32px gap, so their labels align down the page; the questions sit in two columns. The call to action is set off by 32px (64px from md) of extra space.
+From md, labeled blocks and the change rows share one two-column label grid with a 11.5rem label column and a 32px gap, so their labels align down the page; the questions sit in two columns. The call to action is set off by 32px (64px from md) of extra space.
 
 What I found holds three Question groups, each a question label over its evidence: Question 1 has the bag row, the bag-count finding and Figure 2; Question 2 has the interview and the research paragraph; Question 3 has the hours chart, its prose and the planet paragraph. The critical-thinking research paragraph ("Giving back is important...") sits in the Critical thinking block of Finish line. Illustrations sit directly under the paper sentence they draw: the tagged routes under the Every side lead and under Coordinator's advice, the storage drawing inside Limits, the halved bars after the Wu study, the checklist 40px under the call to action.
 
-The sticky header's title row is 56px tall. Its title link is invisible while the hero is the active section and appears (opacity, `motion-safe` transition) once the reader moves on. From lg the row holds the full section nav. Below lg it holds a Sections menu, and a second row (56px, 72px from md) carries the route strip, aligned with the title. The title link truncates and the menu button never wraps, so the row stays one line down to 320px. Below 380px the title link is hidden, leaving the menu alone in the row. Anchors offset by 96px so titles clear the header. The active section and the route's scroll keys are read at one line, min(60% of the viewport, 480px) from the top. The footer sits outside `main`, under the reading column: a ruled row with the title linking back to the top, and the byline.
+The sticky header's title row is 56px tall. Its title link is invisible while the hero is the active section and appears (opacity, `motion-safe` transition) once the reader moves on. From lg the row holds the full section nav. Below lg it holds a Sections menu, and a second row (56px, 72px from md) carries the route strip, aligned with the title. The title link truncates and the menu button never wraps, so the row stays one line down to 320px. Below 380px the title link is hidden and the menu keeps its right edge (`ml-auto`), so its right-aligned panel never leaves the screen; `pnpm check:menu` opens the menu at 320 to 400px and fails if any link is clipped. Section links point at each chapter's title, which carries a scroll margin (128px, 144px from md) so it lands just under the header. The active section and the route's scroll keys are read at one line, min(60% of the viewport, 480px) from the top. The footer sits outside `main`, under the reading column: a ruled row with the title linking back to the top, and the byline.
 
 ## Elevation & Depth
 
@@ -227,7 +227,7 @@ Round where it is a mark, square where it is structure. Station dots, bars and t
 ### Progress Header
 Quiet wayfinding that stays out of the story.
 - **Shape:** full-width sticky bar, solid ground, 1px rule bottom border. A 56px title row; below lg a second row (56px, 72px from md) carries the route strip (see Route Map).
-- **Content:** the title as a home link (600, tight); from lg an ordered list of the seven chapter links in label type, muted at rest, ink on hover, and ink with a 2px teal underline for the current one (`aria-current="step"`); weight never changes, so the row does not shift.
+- **Content:** the title as a home link (600, tight); from lg an ordered list of the seven chapter links in label type, muted at rest, ink on hover, and ink with a 2px teal underline for the current one (`aria-current="location"`); weight never changes, so the row does not shift.
 - **Title link:** hidden (`invisible`, opacity 0) while the hero is active, then shown; the fade is `motion-safe`.
 - **Progress bar:** a 2px teal bar along the header's bottom edge, scaled from the left by `scaleX(active / (sections - 1))`, so it reads 0 at the top and 1 at References. With scroll-driven animation support (and motion allowed) it tracks the root scroll instead; otherwise it steps per section with a 500ms transform transition that is `motion-safe` only.
 
@@ -242,7 +242,7 @@ The donation's journey, drawn by scroll. One component in two orientations, shar
 - **Line:** the same path in teal, round caps and joins, revealed with stroke-dashoffset. Stores draws on load over 1400ms ease-out; after that, scroll updates ease over 150ms. Both transitions are `motion-safe`.
 - **Timing:** scroll keys pin lengths to anchors. The line reaches Pickup by The questions, Sort by What I found, finishes the coil at the hours chart, reaches Storage at Every side and Families at the end of the call to action.
 - **Stations:** circles on the line, Sort larger. Unreached: ground fill, rule ring. Reached: filled teal, with a 500ms color transition (motion-safe only). Names are 600, ink when reached and muted before.
-- **Vertical (lg and up):** a 240 by 640 viewBox pinned in the right column. Track 3px dotted `1 10`, line 5px, coil amplitude 30, stop radius 9 (13 for Sort) with a 5px stroke. SVG labels beside each dot: name at 17px, and for the three timed stops (Pickup, Sort, Storage) a detail line at 14px muted; Sort's label sits further out to clear the coil.
+- **Vertical (lg and up):** a 240 by 640 viewBox pinned in the right column. Track 3px dotted `1 10`, line 5px, coil amplitude 30, stop radius 9 (13 for Sort) with a 5px stroke. SVG labels beside each dot: name at 17px, and for the three timed stops (Pickup, Sort, Storage) a detail line at 14px muted; all five labels share one x (48 units right of the line) so they form one column that clears the coil.
 - **Horizontal (below lg):** a 360 by 28 viewBox in a 28px band, with the names as HTML text (0.75rem, 600) in a 20px band underneath, all inside the header's second row, aligned with the title, up to 22.5rem wide (30rem from md). Below 380px only Sort and the current stop show names. Track 2px dotted `1 6`, line 3px, coil amplitude 9, stop radius 4.5 (6.5 for Sort) with a 3px stroke. The first name is start-aligned, the last end-aligned, the rest centered on their dot.
 - **Reduced motion:** the line still follows scroll position and stations still fill as reached, in both orientations; only the tween is dropped, so the line jumps to its length.
 
@@ -250,7 +250,7 @@ The donation's journey, drawn by scroll. One component in two orientations, shar
 The same journey inline, as an ordered list labeled "How GOTH works": a column on phones, a row from sm. Every dot sits centered in a uniform 24px slot, and teal connector lines join each dot to the next (vertical below sm, horizontal from sm): 3px, and 5px for the segment out of Sort. Ordinary steps get a 16px hollow dot (4px teal ring on ground) and an 18px 500 ink label. Sort gets a 24px filled teal dot and a 600 teal label, plus a screen-reader-only "(the slow part)".
 
 ### Labeled Block
-A 1px rule, then a 600 ink `h3` (no bullet or ring) beside the prose in the shared 10rem label column from md, stacked below md. Labels name what the block is: Limits, Coordinator's advice, My rating, Conclusion, Critical thinking. A Question label can sit directly above one (Question 4 above Limits).
+A 1px rule, then a 600 ink `h3` (no bullet or ring) beside the prose in the shared 11.5rem label column from md, stacked below md. Labels name what the block is: Limits, Coordinator's advice, My rating, Conclusion, Critical thinking. A Question label can sit directly above one (Question 4 above Limits).
 
 ### Hours Chart
 A definition list of three rows: muted label in a 7.5rem column, then a 16px pill bar scaled to the longest value (80% max) and a 600 tabular value. Plain hours are ink; "at least" hours are teal with the last 15% masked to a fade, so "6h+" reads as open-ended. Bars and values are hidden from screen readers, which hear "about 2 hours" and "more than 6 hours" instead.
@@ -262,7 +262,7 @@ Thirteen bag icons in one 13-column row (max 44rem, 6px gaps, 12px from md). Eac
 Evidence, not decoration: a 3:4 image up to 32rem wide, 4px radius, a 1px rule ring, no shadow, lazy-loaded, with its caption 12px below in muted label type. The caption is also the alt text. Figure 2 (the donations photo) doubles as the share image: `index.html` carries `og:title`, `og:description`, `og:url`, `og:image` and `twitter:card` (`summary_large_image`).
 
 ### Change List
-Numbered rows between rules (top, bottom and between), introduced by the Question 5 label, the Coordinator's advice block and the changes route above. Each row: an `h3` holding a muted tabular number (`aria-hidden`, the list already numbers it) and a 1.25rem 600 ink title in the shared 10rem label column, reason prose beside it from md.
+Numbered rows between rules (top, bottom and between), introduced by the Question 5 label, the Coordinator's advice block and the changes route above. Each row: an `h3` holding a muted tabular number (`aria-hidden`, the list already numbers it) and a 1.25rem 600 ink title in the shared 11.5rem label column, reason prose beside it from md.
 
 ### Illustrations
 Authored SVG drawings of facts already in the paper, each placed beside the sentence it draws and hidden from screen readers (`aria-hidden`), since that sentence already says it. Labels use only the paper's words or short UI labels. No shadows, no photos, no numbers or scales the paper does not give. Each sits up to 26rem wide on a 400-unit viewBox. Illustrations never use the teal route line: the live route map is the only teal line on the page, and illustrations keep teal for the Sort stop alone.
@@ -271,10 +271,10 @@ Authored SVG drawings of facts already in the paper, each placed beside the sent
 - **Changes route** (What I'd change, after Coordinator's advice, key "Where each change helps"): tags 1 and 4 meeting at Pickup, 3 at Sort, 2 at Families, matching the four change rows.
 - **Storage full** (inside Limits): three solid ink gabled storage outlines, "Last two times" under the first two and "This time" under the third; an ink arrow to a solid muted outline with no fill, labeled "another person's garage" (solid, because the garage was used; dashes stay reserved for "not usable").
 - **Thrown out, halved** (after the Wu study): a "Donations thrown out" key, then Hours Chart rows in ink: Before at the full 80% bar, After at half with the word "half". No numbers, because the paper gives none.
-- **Check before you give** (under the call to action): three 56px icons with 1.25rem 600 ink labels from the call to action, so they echo the call instead of trailing it. Stains: a shirt outline with an ink blob. Holes: a solid ink shirt with a torn ground-colored opening. Missing parts: three ink squares and one dashed muted square.
+- **Check before you give** (under the call to action): three 56px icons with 1.25rem 600 ink labels from the call to action, so they echo the call instead of trailing it; one column below sm, a row from sm. Stains: a shirt outline with an ink blob. Holes: a solid ink shirt with a torn ground-colored opening. Missing parts: three ink squares and one dashed muted square.
 
 ### Skip Link
-Hidden until focused, then a fixed ink pill top-left with white text.
+Hidden until focused, then a fixed ink pill top-left with white text. It jumps to the top of the story (`#start`), so the thesis lines are not skipped.
 
 ## Do's and Don'ts
 
@@ -287,7 +287,7 @@ Hidden until focused, then a fixed ink pill top-left with white text.
 - **Do** pace chapters by their role in the story (open, steady, slow, tight, back) instead of repeating one spacing for all.
 - **Do** show photos as evidence: 4px radius, 1px rule ring, a caption, no shadow.
 - **Do** drive motion from scroll (view and scroll timelines, dashoffset), ease out exponentially (`cubic-bezier(0.16, 1, 0.3, 1)`), and only inside `prefers-reduced-motion: no-preference` with `animation-timeline` support. Transitions are `motion-safe`. Content is visible by default.
-- **Do** align labels on the shared 10rem column: labeled blocks and change rows use the same grid.
+- **Do** align labels on the shared 11.5rem column: labeled blocks and change rows use the same grid.
 - **Do** show figures as counts and proportional bars in ink, with tabular numbers.
 - **Do** draw new visuals only from facts already in the paper, label them in the paper's words, and hide them from screen readers beside the sentence they illustrate.
 
