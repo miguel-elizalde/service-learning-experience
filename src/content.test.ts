@@ -7,6 +7,7 @@ import {
   problem,
   questions,
   references,
+  referenceText,
   sides,
 } from "./content.ts";
 import paper from "./paper.txt?raw";
@@ -38,7 +39,7 @@ const prose: readonly string[] = [
   ...finish.criticalThinking,
   ...finish.why,
   ...finish.callToAction,
-  ...references,
+  ...references.map((reference) => referenceText(reference)),
 ];
 
 const sentences: readonly string[] = prose.flatMap((text) =>

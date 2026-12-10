@@ -7,7 +7,9 @@ import {
   hero,
   problem,
   questions,
+  type Reference,
   references,
+  referenceText,
   sides,
 } from "./content.ts";
 import {
@@ -332,6 +334,41 @@ function ProgressHeader({ active }: { readonly active: number }): JSX.Element {
   );
 }
 
+function ReferenceLine({
+  reference,
+}: {
+  readonly reference: Reference;
+}): JSX.Element {
+  return (
+    <>
+      {reference.map((part) => {
+        switch (part.kind) {
+          case "text":
+            return <span key={part.text}>{part.text}</span>;
+          case "italic":
+            return <em key={part.text}>{part.text}</em>;
+          case "link":
+            return (
+              <a
+                key={part.href}
+                href={part.href}
+                className="text-ink underline decoration-rule underline-offset-4 hover:decoration-ink"
+              >
+                {part.href}
+              </a>
+            );
+          default:
+            return assertNever(part);
+        }
+      })}
+    </>
+  );
+}
+
+function assertNever(value: never): never {
+  throw new Error(`Unexpected reference part: ${JSON.stringify(value)}`);
+}
+
 function sectionById(id: string): Section {
   const found = SECTIONS.find((entry) => entry.id === id);
   if (found === undefined) {
@@ -475,8 +512,11 @@ export function StoryPage(): JSX.Element {
           <Chapter section={sectionById("sources")}>
             <ol className="space-y-4 text-base">
               {references.map((reference) => (
-                <li key={reference} className="-indent-8 break-words pl-8">
-                  {reference}
+                <li
+                  key={referenceText(reference)}
+                  className="-indent-8 break-words pl-8"
+                >
+                  <ReferenceLine reference={reference} />
                 </li>
               ))}
             </ol>
