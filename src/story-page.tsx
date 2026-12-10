@@ -484,7 +484,10 @@ function SectionMenu({ active }: { readonly active: number }): JSX.Element {
     };
   }, []);
   return (
-    <details ref={menuRef} className="group relative shrink-0 lg:hidden">
+    <details
+      ref={menuRef}
+      className="group relative ml-auto shrink-0 lg:hidden"
+    >
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 whitespace-nowrap rounded-full border border-rule px-4 text-ink text-sm transition-colors hover:border-ink [&::-webkit-details-marker]:hidden">
         {active === 0 || current === undefined ? (
           "Sections"
