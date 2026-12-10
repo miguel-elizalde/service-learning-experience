@@ -60,7 +60,7 @@ const LAYOUTS: Readonly<Record<Orientation, Layout>> = {
   },
 };
 
-const COIL_TURNS = 4;
+const COIL_TURNS = 8;
 const ANCHOR = 0.6;
 const SAMPLES = 400;
 
@@ -299,9 +299,9 @@ export function DonationLine({
     return svg;
   }
   return (
-    <div className="flex h-full flex-col">
-      <div className="h-7">{svg}</div>
-      <div className="relative h-5">
+    <div className="mx-auto flex h-full w-full max-w-[22.5rem] flex-col justify-center">
+      <div className="aspect-[360/28] w-full">{svg}</div>
+      <div className="relative h-5 w-full">
         {stops.map((stop, index) => {
           const reached = drawn >= (progress?.stopLengths[index] ?? total) - 1;
           const position = (stop.at.horizontal / layout.width) * 100;

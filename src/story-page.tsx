@@ -200,7 +200,7 @@ function Chapter({
 
 function Photo({ figure }: { readonly figure: Figure }): JSX.Element {
   return (
-    <figure className="max-w-lg">
+    <figure className="max-w-lg lg:max-w-none">
       <img
         src={figure.src}
         alt={figure.caption}
@@ -372,7 +372,7 @@ function Labeled({
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <div className="grid gap-3 border-rule border-t pt-6 md:grid-cols-[10rem_1fr] md:gap-8">
+    <div className="grid gap-3 border-rule border-t pt-6 md:grid-cols-[12rem_1fr] md:gap-8">
       <h3 className="font-semibold text-ink">{label}</h3>
       {children}
     </div>
@@ -431,7 +431,7 @@ function SectionMenu({ active }: { readonly active: number }): JSX.Element {
 
 function ProgressHeader({ active }: { readonly active: number }): JSX.Element {
   return (
-    <header className="sticky top-0 z-20 border-rule/70 border-b bg-ground/85 backdrop-blur-md">
+    <header className="sticky top-0 z-20 border-rule border-b bg-ground">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-6 md:px-10">
         <a href="#start" className="font-semibold text-ink tracking-tight">
           {hero.title}
@@ -514,7 +514,7 @@ function sectionById(id: string): Section {
 export function StoryPage(): JSX.Element {
   const active = useActiveSection(SECTIONS);
   const [first, second, third] = hero.lines;
-  const [, secondQuestion, thirdQuestion] = questions.starting;
+  const [firstQuestion, secondQuestion, thirdQuestion] = questions.starting;
 
   return (
     <div className="min-h-dvh bg-ground font-sans text-ink selection:bg-line selection:text-white">
@@ -576,6 +576,7 @@ export function StoryPage(): JSX.Element {
 
           <Chapter section={sectionById("findings")} pace="slow">
             <div className="space-y-6">
+              <QuestionLabel number={1} question={firstQuestion} />
               <BagRow />
               <Prose
                 paragraphs={findings.bagsText}
@@ -606,16 +607,14 @@ export function StoryPage(): JSX.Element {
 
           <Chapter section={sectionById("changes")} pace="tight">
             <Prose paragraphs={changes.intro} />
-            <ol className="divide-y divide-rule border-rule border-y">
+            <ol className="divide-y divide-rule border-rule border-t">
               {changes.items.map((item, index) => (
                 <li
                   key={item.label}
                   className="grid gap-2 py-6 md:grid-cols-[12rem_1fr] md:gap-8"
                 >
-                  <h3 className="font-semibold text-ink text-xl tracking-tight">
-                    <span className="mr-2 text-muted tabular-nums">
-                      {index + 1}
-                    </span>
+                  <h3 className="grid grid-cols-[1.5rem_1fr] font-semibold text-ink text-xl tracking-tight">
+                    <span className="text-muted tabular-nums">{index + 1}</span>
                     {item.label}
                   </h3>
                   <Prose paragraphs={item.reason} />
