@@ -1,11 +1,4 @@
-import {
-  type JSX,
-  type RefObject,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { type JSX, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export interface Station {
   readonly id: string;
@@ -119,22 +112,27 @@ function observeGeometry(
   stations: readonly Station[],
   onGeometry: (geometry: Geometry) => void,
 ): () => void {
-  const observer = new ResizeObserver(() => {
+  function remeasure(): void {
     onGeometry(measureGeometry(container, track, stations));
-  });
+  }
+  const observer = new ResizeObserver(remeasure);
   observer.observe(container);
+  document.fonts.addEventListener("loadingdone", remeasure);
+  window.addEventListener("load", remeasure);
   return () => {
     observer.disconnect();
+    window.removeEventListener("load", remeasure);
+    document.fonts.removeEventListener("loadingdone", remeasure);
   };
 }
 
 export function DonationLine({
-  containerRef,
+  container,
   stations,
   active,
   onActive,
 }: {
-  readonly containerRef: RefObject<HTMLElement | null>;
+  readonly container: HTMLElement | null;
   readonly stations: readonly Station[];
   readonly active: number;
   readonly onActive: (index: number) => void;
@@ -144,20 +142,18 @@ export function DonationLine({
   const [geometry, setGeometry] = useState<Geometry | null>(null);
 
   useLayoutEffect(() => {
-    const container = containerRef.current;
     const track = trackRef.current;
     return container === null || track === null
       ? undefined
       : observeGeometry(container, track, stations, setGeometry);
-  }, [containerRef, stations]);
+  }, [container, stations]);
 
   useEffect(() => {
     const path = pathRef.current;
-    const container = containerRef.current;
     return path === null || container === null || geometry === null
       ? undefined
       : attachLineProgress(path, container, geometry, onActive);
-  }, [containerRef, geometry, onActive]);
+  }, [container, geometry, onActive]);
 
   const narrow = geometry !== null && geometry.width < 80;
   const d = geometry === null ? "" : buildLinePath(geometry, narrow ? 9 : 56);

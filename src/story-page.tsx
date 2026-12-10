@@ -1,4 +1,4 @@
-import { type JSX, type ReactNode, useRef, useState } from "react";
+import { type JSX, type ReactNode, useState } from "react";
 import {
   changes,
   type Figure,
@@ -125,11 +125,7 @@ function FlowDiagram({
 
 function BagIcon({ usable }: { readonly usable: boolean }): JSX.Element {
   return (
-    <svg
-      viewBox="0 0 40 52"
-      className="bag h-14 w-11 md:h-16 md:w-12"
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 40 52" className="bag h-auto w-full" aria-hidden="true">
       <path
         d="M14 4c2 3 4 5 6 5s4-2 6-5M17 9h6l2 6c8 3 12 10 12 19 0 10-7 15-17 15S3 44 3 34c0-9 4-16 12-19z"
         className={
@@ -153,7 +149,7 @@ function BagRow(): JSX.Element {
     <div
       role="img"
       aria-label={`${findings.bags.total} bags, about ${findings.bags.usable} usable`}
-      className="bag-row flex flex-wrap gap-2 md:gap-3"
+      className="bag-row grid max-w-[38rem] grid-cols-[repeat(13,minmax(0,1fr))] gap-1.5 md:gap-3"
     >
       {bags.map((usable, index) => (
         <BagIcon key={`bag-${index + 1}`} usable={usable} />
@@ -261,7 +257,7 @@ function stationById(id: string): Station {
 }
 
 export function StoryPage(): JSX.Element {
-  const storyRef = useRef<HTMLDivElement>(null);
+  const [story, setStory] = useState<HTMLDivElement | null>(null);
   const [active, setActive] = useState(0);
   const [first, second, third] = hero.lines;
 
@@ -275,11 +271,11 @@ export function StoryPage(): JSX.Element {
       </a>
       <ProgressHeader active={active} />
       <div
-        ref={storyRef}
+        ref={setStory}
         className="relative mx-auto max-w-6xl pr-6 pl-14 md:pr-64 md:pl-10"
       >
         <DonationLine
-          containerRef={storyRef}
+          container={story}
           stations={STATIONS}
           active={active}
           onActive={setActive}
@@ -288,11 +284,11 @@ export function StoryPage(): JSX.Element {
           <section
             id="start"
             aria-labelledby="start-title"
-            className="flex min-h-[calc(100dvh-3.5rem)] flex-col justify-center py-20"
+            className="flex min-h-[min(calc(100svh-3.5rem),56rem)] flex-col justify-center py-20"
           >
             <h1
               id="start-title"
-              className="hero-title text-balance font-bold text-[clamp(3.25rem,8vw,6rem)] text-ink leading-[0.95] tracking-[-0.045em]"
+              className="hero-title text-balance font-bold text-[clamp(2.75rem,8vw,6rem)] text-ink leading-[0.95] tracking-[-0.045em]"
             >
               {hero.title}
             </h1>
