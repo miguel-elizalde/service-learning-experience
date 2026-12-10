@@ -772,7 +772,6 @@ export function StoryPage(): JSX.Element {
                 <Prose paragraphs={changes.intro} />
               </Labeled>
             </div>
-            <ChangesRoute />
             <ol className="divide-y divide-rule border-rule border-t">
               {changes.items.map((item, index) => (
                 <li
@@ -792,6 +791,7 @@ export function StoryPage(): JSX.Element {
                 </li>
               ))}
             </ol>
+            <ChangesRoute />
             <Labeled label="My rating">
               <EmphasizedProse
                 paragraphs={changes.rating}
@@ -807,7 +807,8 @@ export function StoryPage(): JSX.Element {
             <Labeled label="Critical thinking">
               <Prose paragraphs={[...finish.criticalThinking, ...finish.why]} />
             </Labeled>
-            <div className="pt-8 md:pt-16">
+            <div className="space-y-6 border-rule border-t pt-6 md:mt-16">
+              <h3 className="font-semibold text-ink">Call to action</h3>
               <CallToAction paragraphs={finish.callToAction} />
               <div className="mt-10">
                 <CheckBeforeYouGive />

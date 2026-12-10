@@ -8,6 +8,7 @@ interface RouteStop {
 interface RouteTag {
   readonly x: number;
   readonly text: string;
+  readonly suffix?: string;
   readonly pointsTo: number;
   readonly note?: string;
 }
@@ -23,6 +24,7 @@ const ROUTE_STOPS: readonly RouteStop[] = [
 const LINE_Y = 64;
 const TAG_Y = 18;
 const TAG_RADIUS = 13;
+const SUFFIX_EXTRA = 8;
 const LABEL_CLASS = "font-semibold text-[17px] max-sm:text-[21px]";
 
 function stopAnchor(index: number): "start" | "middle" | "end" {
@@ -75,43 +77,52 @@ function TaggedRoute({
             </g>
           );
         })}
-        {tags.map((tag) => (
-          <g key={`${tag.x}-${tag.text}`}>
-            <line
-              x1={tag.x}
-              x2={tag.pointsTo}
-              y1={TAG_Y + TAG_RADIUS}
-              y2={LINE_Y - 11}
-              className="stroke-rule"
-              strokeWidth={1.5}
-              strokeLinecap="round"
-            />
-            <circle
-              cx={tag.x}
-              cy={TAG_Y}
-              r={TAG_RADIUS}
-              strokeWidth={2}
-              className="fill-ground stroke-ink"
-            />
-            <text
-              x={tag.x}
-              y={TAG_Y + 6}
-              textAnchor="middle"
-              className={`fill-ink tabular-nums ${LABEL_CLASS}`}
-            >
-              {tag.text}
-            </text>
-            {tag.note === undefined ? null : (
+        {tags.map((tag) => {
+          const halfWidth =
+            TAG_RADIUS + (tag.suffix === undefined ? 0 : SUFFIX_EXTRA);
+          return (
+            <g key={`${tag.x}-${tag.text}`}>
+              <line
+                x1={tag.x}
+                x2={tag.pointsTo}
+                y1={TAG_Y + TAG_RADIUS}
+                y2={LINE_Y - 11}
+                className="stroke-rule"
+                strokeWidth={1.5}
+                strokeLinecap="round"
+              />
+              <rect
+                x={tag.x - halfWidth}
+                y={TAG_Y - TAG_RADIUS}
+                width={halfWidth * 2}
+                height={TAG_RADIUS * 2}
+                rx={TAG_RADIUS}
+                strokeWidth={2}
+                className="fill-ground stroke-ink"
+              />
               <text
-                x={tag.x + TAG_RADIUS + 6}
+                x={tag.x}
                 y={TAG_Y + 6}
-                className={`fill-ink ${LABEL_CLASS}`}
+                textAnchor="middle"
+                className={`fill-ink tabular-nums ${LABEL_CLASS}`}
               >
-                {tag.note}
+                {tag.text}
+                {tag.suffix === undefined ? null : (
+                  <tspan className="text-[0.7em]">{tag.suffix}</tspan>
+                )}
               </text>
-            )}
-          </g>
-        ))}
+              {tag.note === undefined ? null : (
+                <text
+                  x={tag.x + halfWidth + 6}
+                  y={TAG_Y + 6}
+                  className={`fill-ink ${LABEL_CLASS}`}
+                >
+                  {tag.note}
+                </text>
+              )}
+            </g>
+          );
+        })}
       </svg>
       <StopNames />
     </div>
@@ -149,9 +160,15 @@ export function BenefitRoute(): JSX.Element {
     <TaggedRoute
       label="Who benefits most"
       tags={[
-        { x: 370, text: "1", pointsTo: 370 },
-        { x: 200, text: "2", pointsTo: 200, note: "Volunteers" },
-        { x: 30, text: "3", pointsTo: 30 },
+        { x: 370, text: "1", suffix: "st", pointsTo: 370 },
+        {
+          x: 200,
+          text: "2",
+          suffix: "nd",
+          pointsTo: 200,
+          note: "Volunteers",
+        },
+        { x: 30, text: "3", suffix: "rd", pointsTo: 30 },
       ]}
     />
   );
