@@ -87,7 +87,7 @@
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Chapter titles: 3.75rem for every graded chapter (open, steady, slow, tight), 2.25rem below md; pace changes only spacing. Back matter (Sources) 1.5rem."
+        "purpose": "Chapter titles: 3.75rem for every graded chapter (open, steady, slow, tight), 2.25rem below md; pace changes only spacing. Back matter (References) 1.5rem."
       },
       "lede": {
         "displayName": "Lede",
@@ -115,7 +115,7 @@
       },
       "illustration-label": {
         "displayName": "Illustration Label",
-        "purpose": "Stop names, tag numbers and notes inside the SVG illustrations: 15px in a 400-wide viewBox, about 13px on phones and 17px at 28rem."
+        "purpose": "Stop names, tag numbers and notes inside the SVG illustrations: 17px in a 400-wide viewBox, about 13px at 360 and 17.7px at the 26rem cap."
       }
     },
     "shadows": [],
@@ -258,9 +258,9 @@
       "name": "Illustration (Benefit Route)",
       "kind": "custom",
       "refersTo": "route-tag",
-      "description": "Tagged route illustration: the five stops on a straight teal line, Sort filled, ink-ring number tags on rule ticks. aria-hidden beside the sentence it draws; max 28rem on a 400 viewBox.",
+      "description": "Tagged route illustration: the five stops on a straight ink line, only Sort filled teal, ink-ring number tags on rule ticks. aria-hidden beside the sentence it draws; max 26rem on a 400 viewBox.",
       "html": "<svg class=\"ds-tagged\" viewBox=\"0 0 400 96\" aria-hidden=\"true\"><line x1=\"24\" x2=\"376\" y1=\"60\" y2=\"60\" class=\"ds-tagged-line\"/><circle cx=\"24\" cy=\"60\" r=\"6\" class=\"ds-tagged-stop\"/><text x=\"14\" y=\"90\" text-anchor=\"start\" class=\"ds-tagged-name\">Stores</text><circle cx=\"112\" cy=\"60\" r=\"6\" class=\"ds-tagged-stop\"/><text x=\"112\" y=\"90\" text-anchor=\"middle\" class=\"ds-tagged-name\">Pickup</text><circle cx=\"200\" cy=\"60\" r=\"9\" class=\"ds-tagged-stop is-slow\"/><text x=\"200\" y=\"90\" text-anchor=\"middle\" class=\"ds-tagged-name is-slow\">Sort</text><circle cx=\"288\" cy=\"60\" r=\"6\" class=\"ds-tagged-stop\"/><text x=\"288\" y=\"90\" text-anchor=\"middle\" class=\"ds-tagged-name\">Storage</text><circle cx=\"376\" cy=\"60\" r=\"6\" class=\"ds-tagged-stop\"/><text x=\"386\" y=\"90\" text-anchor=\"end\" class=\"ds-tagged-name\">Families</text><line x1=\"376\" x2=\"376\" y1=\"30\" y2=\"48\" class=\"ds-tagged-tick\"/><circle cx=\"376\" cy=\"18\" r=\"12\" class=\"ds-tagged-tag\"/><text x=\"376\" y=\"23\" text-anchor=\"middle\" class=\"ds-tagged-num\">1</text><line x1=\"200\" x2=\"200\" y1=\"30\" y2=\"48\" class=\"ds-tagged-tick\"/><circle cx=\"200\" cy=\"18\" r=\"12\" class=\"ds-tagged-tag\"/><text x=\"200\" y=\"23\" text-anchor=\"middle\" class=\"ds-tagged-num\">2</text><line x1=\"24\" x2=\"24\" y1=\"30\" y2=\"48\" class=\"ds-tagged-tick\"/><circle cx=\"24\" cy=\"18\" r=\"12\" class=\"ds-tagged-tag\"/><text x=\"24\" y=\"23\" text-anchor=\"middle\" class=\"ds-tagged-num\">3</text><text x=\"218\" y=\"23\" class=\"ds-tagged-note\">Volunteers</text></svg>",
-      "css": ".ds-tagged { width: 100%; max-width: 28rem; height: auto; overflow: visible; font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; } .ds-tagged-line { stroke: var(--color-line, #0f766e); stroke-width: 3; stroke-linecap: round; } .ds-tagged-stop { fill: var(--color-ground, #f4f6f8); stroke: var(--color-line, #0f766e); stroke-width: 3; } .ds-tagged-stop.is-slow { fill: var(--color-line, #0f766e); } .ds-tagged-name, .ds-tagged-num, .ds-tagged-note { font-size: 15px; font-weight: 600; fill: var(--color-ink, #111418); } .ds-tagged-name.is-slow { fill: var(--color-line, #0f766e); } .ds-tagged-num { font-variant-numeric: tabular-nums; } .ds-tagged-tick { stroke: var(--color-rule, #cbd5e1); stroke-width: 1.5; } .ds-tagged-tag { fill: var(--color-ground, #f4f6f8); stroke: var(--color-ink, #111418); stroke-width: 2; }"
+      "css": ".ds-tagged { width: 100%; max-width: 26rem; height: auto; overflow: visible; font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; } .ds-tagged-line { stroke: var(--color-ink, #111418); stroke-width: 2; stroke-linecap: round; } .ds-tagged-stop { fill: var(--color-ground, #f4f6f8); stroke: var(--color-ink, #111418); stroke-width: 2; } .ds-tagged-stop.is-slow { fill: var(--color-line, #0f766e); stroke: var(--color-line, #0f766e); stroke-width: 3; } .ds-tagged-name, .ds-tagged-num, .ds-tagged-note { font-size: 17px; font-weight: 600; fill: var(--color-ink, #111418); } .ds-tagged-name.is-slow { fill: var(--color-line, #0f766e); } .ds-tagged-num { font-variant-numeric: tabular-nums; } .ds-tagged-tick { stroke: var(--color-rule, #cbd5e1); stroke-width: 1.5; } .ds-tagged-tag { fill: var(--color-ground, #f4f6f8); stroke: var(--color-ink, #111418); stroke-width: 2; }"
     },
     {
       "name": "Skip Link",

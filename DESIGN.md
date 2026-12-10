@@ -55,7 +55,7 @@ typography:
     lineHeight: 1.6
   illustration-label:
     fontFamily: "Schibsted Grotesk, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "15px"
+    fontSize: "17px"
     fontWeight: 600
 rounded:
   photo: "4px"
@@ -115,7 +115,7 @@ components:
   illustration:
     textColor: "{colors.ink}"
     typography: "{typography.illustration-label}"
-    width: "28rem"
+    width: "26rem"
   route-tag:
     backgroundColor: "{colors.ground}"
     textColor: "{colors.ink}"
@@ -177,7 +177,7 @@ A cool, nearly colorless paper-and-ink palette with one deep teal that means "th
 
 ### Hierarchy
 - **Display** (700, clamp 2.75rem to 6rem, 0.95, -0.04em): the hero title only, balanced.
-- **Headline** (700, -0.035em, balanced): chapter titles. Every graded chapter (open, steady, slow and tight) uses 2.25rem mobile to 3.75rem from md; pace changes only spacing. Back matter (Sources) is 1.5rem.
+- **Headline** (700, -0.035em, balanced): chapter titles. Every graded chapter (open, steady, slow and tight) uses 2.25rem mobile to 3.75rem from md; pace changes only spacing. Back matter (References) is 1.5rem.
 - **Lede** (500, clamp 1.5rem to 2rem, 1.25, -0.02em): the three hero lines.
 - **Call** (500, 1.5rem mobile to 2.25rem from md, 1.375, -0.015em): the call to action after its first paragraph, with "Check for stains, holes, and missing parts." set in 700. After the hero it is the largest text on the page.
 - **Emphasis** (1.25rem mobile to 1.5rem from md, full ink): lead sentences. At 500: the bag-count finding, the planet paragraph that closes Question 3, the lead of Every side, and the call to action's first paragraph (1.625 line-height). At 400 with a 1.625 line-height: the opening Forester story.
@@ -185,9 +185,9 @@ A cool, nearly colorless paper-and-ink palette with one deep teal that means "th
 - **Body** (400, 1.0625rem mobile to 1.125rem from md, 1.7): all prose, inside a 40rem column (about 70ch). Paragraphs 20px apart. Paragraphs, list items and captions use `text-wrap: pretty`.
 - **Question label** (body size, 1.0625rem mobile to 1.125rem from md, balanced): `h3` elements; "Question N" in 600 ink tabular figures, then the question in ink at 80% and 400. Below sm "Question N" sits on its own line.
 - **Label** (400, 0.875rem): figure captions, header nav, the Sections menu button, the "Donations thrown out" heading (600 ink), footer. Prose keeps numbers with their units ("11.3 million", "2 hours") on one line. Strip station names are 0.75rem 600.
-- **Illustration label** (600, 15px in a 400-wide viewBox): stop names, tag numbers and notes inside the SVG illustrations. The viewBox scales, so it renders about 13px on phones and about 17px at the full 28rem.
+- **Illustration label** (600, 17px in a 400-wide viewBox): stop names, tag numbers and notes inside the SVG illustrations. The viewBox scales with a 26rem cap, so it renders about 13px at 360 wide and about 17.7px at full width. Each drawing's key above it ("Who benefits most", "Where each change helps", "Donations thrown out") is HTML in 600 ink at 0.875rem.
 
-Column heads in The questions are the paper's own sentences, not invented labels. Numbered lists set their numbers as 600 tabular-number spans in a 1.5rem column, never as list markers. Questions are numbered 1 to 5 across the page: the starting list counts 1 to 3, the changed list continues at 4 and 5, and the Question labels in the findings use the same numbers. References render as APA: titles in italics, URLs as ink links with a rule underline (4px offset) that turns ink on hover; Sources sits at 1rem with a hanging indent.
+Column heads in The questions are the paper's own sentences, not invented labels. Numbered lists set their numbers as 600 tabular-number spans in a 1.5rem column, never as list markers. Questions are numbered 1 to 5 across the page: the starting list counts 1 to 3, the changed list continues at 4 and 5, and the Question labels in the findings use the same numbers. References render as APA: titles in italics, URLs as ink links with a rule underline (4px offset) that turns ink on hover; References sit at 1rem with a hanging indent; URLs break only after a slash or a dot (`<wbr>`).
 
 ### Named Rules
 **The Weight Not Size Rule.** Hierarchy steps through weight (400, 500, 600, 700) and tracking before adding new sizes. Numbers use tabular figures.
@@ -203,7 +203,7 @@ Chapters set their own pace (top space, title size, space from title to body, sp
 - **Steady** (The questions, Finish line): 112px / 160px, 40px, 48px blocks.
 - **Slow** (What I found): 144px / 224px, 96px / 144px below, 48px to body, 64px / 96px blocks. The findings get the most air because they are the slow part.
 - **Tight** (Every side, What I'd change): 80px / 112px, the same title size, 32px to body, 40px blocks.
-- **Back** (Sources): 128px / 192px of margin, then a 1px rule, 40px, a 1.5rem title, 1rem text, 32px blocks.
+- **Back** (References): 128px / 192px of margin, then a 1px rule, 40px, a 1.5rem title, 1rem text, 32px blocks.
 
 From md, labeled blocks and the change rows share one two-column label grid with a 10rem label column and a 32px gap, so their labels align down the page; the questions sit in two columns. The call to action is set off by 32px (64px from md) of extra space.
 
@@ -229,7 +229,7 @@ Quiet wayfinding that stays out of the story.
 - **Shape:** full-width sticky bar, solid ground, 1px rule bottom border. A 56px title row; below lg a second row (56px, 72px from md) carries the route strip (see Route Map).
 - **Content:** the title as a home link (600, tight); from lg an ordered list of the seven chapter links in label type, muted at rest, ink on hover, and ink with a 2px teal underline for the current one (`aria-current="step"`); weight never changes, so the row does not shift.
 - **Title link:** hidden (`invisible`, opacity 0) while the hero is active, then shown; the fade is `motion-safe`.
-- **Progress bar:** a 2px teal bar along the header's bottom edge, scaled from the left by `scaleX(active / (sections - 1))`, so it reads 0 at the top and 1 at Sources. With scroll-driven animation support (and motion allowed) it tracks the root scroll instead; otherwise it steps per section with a 500ms transform transition that is `motion-safe` only.
+- **Progress bar:** a 2px teal bar along the header's bottom edge, scaled from the left by `scaleX(active / (sections - 1))`, so it reads 0 at the top and 1 at References. With scroll-driven animation support (and motion allowed) it tracks the root scroll instead; otherwise it steps per section with a 500ms transform transition that is `motion-safe` only.
 
 ### Sections Menu
 The header nav below 1024px, built on native `details`/`summary`.
@@ -265,13 +265,13 @@ Evidence, not decoration: a 3:4 image up to 32rem wide, 4px radius, a 1px rule r
 Numbered rows between rules (top, bottom and between), introduced by the Question 5 label, the Coordinator's advice block and the changes route above. Each row: an `h3` holding a muted tabular number (`aria-hidden`, the list already numbers it) and a 1.25rem 600 ink title in the shared 10rem label column, reason prose beside it from md.
 
 ### Illustrations
-Authored SVG drawings of facts already in the paper, each placed beside the sentence it draws and hidden from screen readers (`aria-hidden`), since that sentence already says it. Labels use only the paper's words or short UI labels. No shadows, no photos, no numbers or scales the paper does not give. Each sits up to 28rem wide on a 400-unit viewBox, so it scales about 0.86x on phones and 1.12x at full width.
-- **Tagged route (base):** a straight 3px teal line through the five stops; hollow teal-ringed stops (radius 6, ground fill), Sort filled and larger (radius 9); stop names 15px 600 ink, Sort's teal. Tags are ink-ring circles (radius 12, 2px ring, ground fill) with a 600 tabular number, on a 1.5px rule tick above a stop; an optional ink note sits beside a tag.
-- **Benefit route** (Every side lead): tags 1 at Families, 2 at Sort with the note "Volunteers", 3 at Stores, in the coordinator's order.
-- **Changes route** (What I'd change, after Coordinator's advice): tags 1 and 4 at Pickup, 3 at Sort, 2 at Families, matching the four change rows.
-- **Storage full** (inside Limits): three solid ink gabled storage outlines labeled Before, Before, This time; an ink arrow to a dashed muted outline (dash 5/4) labeled "another person's garage", in the bag row's dash language for "not usable".
-- **Thrown out, halved** (after the Wu study): a "Donations thrown out" label, then Hours Chart rows in ink: Before at the full 80% bar, After at half with the word "half". No numbers, because the paper gives none.
-- **Check before you give** (under the call to action): three 44px icons with 600 ink labels from the call to action. Stains: an ink blob in a ruled swatch. Holes: a torn ground-colored opening in a solid ink swatch. Missing parts: three ink squares and one dashed muted square.
+Authored SVG drawings of facts already in the paper, each placed beside the sentence it draws and hidden from screen readers (`aria-hidden`), since that sentence already says it. Labels use only the paper's words or short UI labels. No shadows, no photos, no numbers or scales the paper does not give. Each sits up to 26rem wide on a 400-unit viewBox. Illustrations never use the teal route line: the live route map is the only teal line on the page, and illustrations keep teal for the Sort stop alone.
+- **Tagged route (base):** a key label above, then a straight 2px ink line through the five stops (Stores 24, Pickup 106, Sort 188, Storage 270, Families 380); hollow ink-ringed stops (radius 6, 2px, ground fill), Sort filled teal and larger (radius 9); stop names 17px 600 ink, Sort's teal. Tags are ink-ring circles (radius 13, 2px ring, ground fill) with a 600 tabular number, on a 1.5px rule tick that ends at its stop (two tags on one stop angle their ticks to meet at it); an optional ink note sits beside a tag.
+- **Benefit route** (Every side lead, key "Who benefits most"): tags 1 at Families, 2 at Sort with the note "Volunteers", 3 at Stores, in the coordinator's order.
+- **Changes route** (What I'd change, after Coordinator's advice, key "Where each change helps"): tags 1 and 4 meeting at Pickup, 3 at Sort, 2 at Families, matching the four change rows.
+- **Storage full** (inside Limits): three solid ink gabled storage outlines, "Last two times" under the first two and "This time" under the third; an ink arrow to a solid muted outline with no fill, labeled "another person's garage" (solid, because the garage was used; dashes stay reserved for "not usable").
+- **Thrown out, halved** (after the Wu study): a "Donations thrown out" key, then Hours Chart rows in ink: Before at the full 80% bar, After at half with the word "half". No numbers, because the paper gives none.
+- **Check before you give** (under the call to action): three 56px icons with 1.25rem 600 ink labels from the call to action, so they echo the call instead of trailing it. Stains: a shirt outline with an ink blob. Holes: a solid ink shirt with a torn ground-colored opening. Missing parts: three ink squares and one dashed muted square.
 
 ### Skip Link
 Hidden until focused, then a fixed ink pill top-left with white text.
