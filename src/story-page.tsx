@@ -107,8 +107,8 @@ const PACE_CLASSES: Readonly<
   },
 };
 
-const ANCHOR = 0.6;
-const ANCHOR_MAX = 480;
+const SECTION_ANCHOR = 0.35;
+const SECTION_ANCHOR_MAX = 320;
 
 function useActiveSection(sections: readonly Section[]): number {
   const [active, setActive] = useState(0);
@@ -116,9 +116,12 @@ function useActiveSection(sections: readonly Section[]): number {
     let frame = 0;
     function findActiveSection(): void {
       frame = 0;
-      const line = Math.min(window.innerHeight * ANCHOR, ANCHOR_MAX);
+      const line = Math.min(
+        window.innerHeight * SECTION_ANCHOR,
+        SECTION_ANCHOR_MAX,
+      );
       const index = sections.findLastIndex((section) => {
-        const element = document.getElementById(section.id);
+        const element = document.getElementById(`${section.id}-title`);
         return element !== null && element.getBoundingClientRect().top <= line;
       });
       setActive(Math.max(0, index));
@@ -616,7 +619,7 @@ function ReferenceLine({
 }
 
 function BreakableUrl({ href }: { readonly href: string }): JSX.Element {
-  const pieces = href.split(/(?<=[/.])/u);
+  const pieces = href.split(/(?<=\/)/u);
   return (
     <>
       {pieces.map((piece, index) => (
@@ -691,21 +694,21 @@ export function StoryPage(): JSX.Element {
           </Chapter>
 
           <Chapter section={sectionById("questions")} pace="steady">
-            <div className="grid gap-10 md:grid-cols-2">
-              <div>
-                <h3 className="text-balance font-semibold text-muted">
-                  {questions.intro}
-                </h3>
+            <div className="grid gap-x-10 md:grid-cols-2">
+              <h3 className="text-balance font-semibold text-muted">
+                {questions.intro}
+              </h3>
+              <div className="md:col-start-1 md:row-start-2">
                 <NumberedList
                   items={questions.starting}
                   tone="muted"
                   start={1}
                 />
               </div>
-              <div>
-                <h3 className="text-balance font-semibold text-line">
-                  {questions.changedIntro}
-                </h3>
+              <h3 className="mt-10 text-balance font-semibold text-line md:col-start-2 md:row-start-1 md:mt-0">
+                {questions.changedIntro}
+              </h3>
+              <div className="md:col-start-2 md:row-start-2">
                 <NumberedList items={questions.changed} tone="line" start={4} />
               </div>
             </div>
@@ -775,10 +778,10 @@ export function StoryPage(): JSX.Element {
                   key={item.label}
                   className="grid gap-2 py-6 md:grid-cols-[11.5rem_1fr] md:gap-8"
                 >
-                  <h3 className="grid grid-cols-[1.5rem_1fr] font-semibold text-ink text-xl tracking-tight">
+                  <h3 className="grid grid-cols-[2.5rem_1fr] items-start font-semibold text-ink text-xl tracking-tight">
                     <span
                       aria-hidden="true"
-                      className="text-muted tabular-nums"
+                      className="grid size-8 place-items-center rounded-full border-2 border-ink text-base tabular-nums"
                     >
                       {index + 1}
                     </span>
