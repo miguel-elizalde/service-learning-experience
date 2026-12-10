@@ -1,4 +1,4 @@
-import { type JSX, type ReactNode, useEffect, useState } from "react";
+import { type JSX, type ReactNode, useEffect, useRef, useState } from "react";
 import {
   changes,
   type Figure,
@@ -379,8 +379,57 @@ function Labeled({
   );
 }
 
+function SectionMenu({ active }: { readonly active: number }): JSX.Element {
+  const menuRef = useRef<HTMLDetailsElement>(null);
+  const current = SECTIONS[active];
+  function closeMenu(): void {
+    if (menuRef.current !== null) {
+      menuRef.current.open = false;
+    }
+  }
+  return (
+    <details ref={menuRef} className="group relative lg:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-rule px-3 py-1.5 text-ink text-sm transition-colors hover:border-ink [&::-webkit-details-marker]:hidden">
+        {active === 0 || current === undefined ? "Sections" : current.label}
+        <svg
+          viewBox="0 0 12 12"
+          aria-hidden="true"
+          className="size-3 transition-transform group-open:rotate-180"
+        >
+          <path
+            d="M2 4.5 6 8.5 10 4.5"
+            fill="none"
+            className="stroke-current"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </summary>
+      <nav
+        aria-label="Sections"
+        className="absolute right-0 z-30 mt-2 w-60 rounded-lg border border-rule bg-ground p-2"
+      >
+        <ol>
+          {SECTIONS.slice(1).map((section, index) => (
+            <li key={section.id}>
+              <a
+                href={`#${section.id}`}
+                onClick={closeMenu}
+                aria-current={index + 1 === active ? "step" : undefined}
+                className="block rounded-md px-3 py-2.5 text-muted transition-colors hover:bg-rule/40 hover:text-ink aria-[current=step]:font-semibold aria-[current=step]:text-ink"
+              >
+                {section.label}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </details>
+  );
+}
+
 function ProgressHeader({ active }: { readonly active: number }): JSX.Element {
-  const current = SECTIONS[active] ?? SECTIONS[0];
   return (
     <header className="sticky top-0 z-20 border-rule/70 border-b bg-ground/85 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-6 md:px-10">
@@ -402,9 +451,9 @@ function ProgressHeader({ active }: { readonly active: number }): JSX.Element {
             ))}
           </ol>
         </nav>
-        <span className="text-muted text-sm lg:hidden">{current?.label}</span>
+        <SectionMenu active={active} />
       </div>
-      <div aria-hidden="true" className="h-14 px-6 pt-1 pb-2 md:hidden">
+      <div aria-hidden="true" className="h-14 px-6 pt-1 pb-2 lg:hidden">
         <DonationLine
           orientation="horizontal"
           stops={JOURNEY}
@@ -476,7 +525,7 @@ export function StoryPage(): JSX.Element {
         Skip to the story
       </a>
       <ProgressHeader active={active} />
-      <div className="mx-auto grid max-w-6xl gap-16 px-6 md:grid-cols-[minmax(0,40rem)_1fr] md:px-10">
+      <div className="mx-auto grid max-w-6xl gap-16 px-6 md:px-10 lg:grid-cols-[minmax(0,40rem)_1fr]">
         <main className="text-[1.0625rem] text-ink/90 leading-[1.7] md:text-lg">
           <section
             id="start"
@@ -620,7 +669,7 @@ export function StoryPage(): JSX.Element {
             <span>{hero.byline}</span>
           </footer>
         </main>
-        <aside aria-hidden="true" className="hidden md:block">
+        <aside aria-hidden="true" className="hidden lg:block">
           <div className="sticky top-24 h-[min(calc(100svh-8rem),40rem)]">
             <DonationLine
               orientation="vertical"

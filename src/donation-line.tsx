@@ -51,7 +51,7 @@ const LAYOUTS: Readonly<Record<Orientation, Layout>> = {
   },
   horizontal: {
     width: 360,
-    height: 52,
+    height: 28,
     cross: 14,
     length: 360,
     coilStart: 175,
@@ -227,7 +227,7 @@ export function DonationLine({
     ? " motion-safe:transition-[stroke-dashoffset] motion-safe:duration-150"
     : " motion-safe:transition-[stroke-dashoffset] motion-safe:duration-[1400ms] motion-safe:ease-out";
 
-  return (
+  const svg = (
     <svg
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       fill="none"
@@ -274,14 +274,16 @@ export function DonationLine({
                   : "fill-ground stroke-rule transition-colors duration-500"
               }
             />
-            <text
-              x={labelX}
-              y={labelY}
-              textAnchor={labelAnchor(orientation, index, stops.length)}
-              className={`font-semibold ${vertical ? "text-[17px]" : "text-[12px]"} ${reached ? "fill-ink" : "fill-muted"}`}
-            >
-              {stop.label}
-            </text>
+            {vertical ? (
+              <text
+                x={labelX}
+                y={labelY}
+                textAnchor={labelAnchor(orientation, index, stops.length)}
+                className={`font-semibold ${vertical ? "text-[17px]" : "text-[12px]"} ${reached ? "fill-ink" : "fill-muted"}`}
+              >
+                {stop.label}
+              </text>
+            ) : null}
             {vertical ? (
               <text x={labelX} y={cy + 18} className="fill-muted text-[14px]">
                 {stop.detail}
@@ -291,5 +293,36 @@ export function DonationLine({
         );
       })}
     </svg>
+  );
+
+  if (vertical) {
+    return svg;
+  }
+  return (
+    <div className="flex h-full flex-col">
+      <div className="h-7">{svg}</div>
+      <div className="relative h-5">
+        {stops.map((stop, index) => {
+          const reached = drawn >= (progress?.stopLengths[index] ?? total) - 1;
+          const position = (stop.at.horizontal / layout.width) * 100;
+          const anchor = labelAnchor(orientation, index, stops.length);
+          const shift =
+            anchor === "start"
+              ? "translate-x-0"
+              : anchor === "end"
+                ? "-translate-x-full"
+                : "-translate-x-1/2";
+          return (
+            <span
+              key={stop.label}
+              className={`absolute top-0 font-semibold text-xs ${shift} ${reached ? "text-ink" : "text-muted"}`}
+              style={{ left: `${position}%` }}
+            >
+              {stop.label}
+            </span>
+          );
+        })}
+      </div>
+    </div>
   );
 }
