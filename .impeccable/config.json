@@ -36,6 +36,12 @@
         ],
         "createdAt": "2026-12-10T19:06:39.466Z",
         "reason": "Claude: the short column is the sticky route map beside the long reading column, the layout DESIGN.md documents; finish reviewer judged it intended"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "21px",
+        "createdAt": "2026-12-10T23:12:47.049Z",
+        "reason": "Claude: SVG viewBox units for illustration tag numbers below sm (renders about 14px at 320); documented in DESIGN.md Illustration label"
       }
     ]
   }
