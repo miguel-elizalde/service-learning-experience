@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-10T20:00:00+00:00",
+  "generatedAt": "2026-12-10T22:00:00+00:00",
   "title": "Design System: The Slow Part of Giving",
   "extensions": {
     "colorMeta": {
@@ -87,7 +87,7 @@
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Chapter titles, sized by pace: 3.75rem (open, steady, slow), 3rem (tight), 1.5rem (back matter); 2.25rem and 1.875rem below md."
+        "purpose": "Chapter titles: 3.75rem for every graded chapter (open, steady, slow, tight), 2.25rem below md; pace changes only spacing. Back matter (Sources) 1.5rem."
       },
       "lede": {
         "displayName": "Lede",
@@ -99,7 +99,7 @@
       },
       "emphasis": {
         "displayName": "Emphasis",
-        "purpose": "Lead sentences in full ink: bag-count finding, Every side lead and the call to action's first paragraph (500), the opening Forester story (400, 1.625); 1.25rem below md."
+        "purpose": "Lead sentences in full ink: bag-count finding, the planet paragraph, Every side lead and the call to action's first paragraph (500), the opening Forester story (400, 1.625); 1.25rem below md."
       },
       "title": {
         "displayName": "Title",
@@ -107,11 +107,15 @@
       },
       "body": {
         "displayName": "Body",
-        "purpose": "All prose in the 40rem column (capped at every width) at ink 90%; 1.0625rem below md."
+        "purpose": "All prose in the 40rem column (capped at every width) at ink 90%; 1.0625rem below md. Question labels (h3, numbered 1 to 5) also sit at body size: Question N 600 ink, then the question in ink at 80%."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Captions, header nav, Sections menu, Question labels (h3, numbered 1 to 5), footer."
+        "purpose": "Captions, header nav, Sections menu, the Donations thrown out heading (600), footer."
+      },
+      "illustration-label": {
+        "displayName": "Illustration Label",
+        "purpose": "Stop names, tag numbers and notes inside the SVG illustrations: 15px in a 400-wide viewBox, about 13px on phones and 17px at 28rem."
       }
     },
     "shadows": [],
@@ -155,9 +159,19 @@
         "name": "header-title",
         "value": "invisible, opacity 0 while the hero is active; motion-safe opacity transition",
         "purpose": "The header title link appears once the reader leaves the hero."
+      },
+      {
+        "name": "scroll-anchor",
+        "value": "min(60% of the viewport, 480px) from the top",
+        "purpose": "The one line where the active section and the route's scroll keys are read."
       }
     ],
     "breakpoints": [
+      {
+        "name": "max-380",
+        "value": "380px",
+        "purpose": "Below it the header title link is hidden and the route strip names only Sort and the current stop."
+      },
       {
         "name": "sm",
         "value": "640px",
@@ -241,6 +255,14 @@
       "css": ".ds-photo { margin: 0; max-width: 16rem; font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; } .ds-photo-img { aspect-ratio: 3 / 4; border-radius: 4px; background: linear-gradient(160deg, #42454a, #111418); box-shadow: 0 0 0 1px var(--color-rule, #cbd5e1); } .ds-photo figcaption { margin-top: 12px; font-size: 0.875rem; line-height: 1.625; color: var(--color-muted, #4b5563); }"
     },
     {
+      "name": "Illustration (Benefit Route)",
+      "kind": "custom",
+      "refersTo": "route-tag",
+      "description": "Tagged route illustration: the five stops on a straight teal line, Sort filled, ink-ring number tags on rule ticks. aria-hidden beside the sentence it draws; max 28rem on a 400 viewBox.",
+      "html": "<svg class=\"ds-tagged\" viewBox=\"0 0 400 96\" aria-hidden=\"true\"><line x1=\"24\" x2=\"376\" y1=\"60\" y2=\"60\" class=\"ds-tagged-line\"/><circle cx=\"24\" cy=\"60\" r=\"6\" class=\"ds-tagged-stop\"/><text x=\"14\" y=\"90\" text-anchor=\"start\" class=\"ds-tagged-name\">Stores</text><circle cx=\"112\" cy=\"60\" r=\"6\" class=\"ds-tagged-stop\"/><text x=\"112\" y=\"90\" text-anchor=\"middle\" class=\"ds-tagged-name\">Pickup</text><circle cx=\"200\" cy=\"60\" r=\"9\" class=\"ds-tagged-stop is-slow\"/><text x=\"200\" y=\"90\" text-anchor=\"middle\" class=\"ds-tagged-name is-slow\">Sort</text><circle cx=\"288\" cy=\"60\" r=\"6\" class=\"ds-tagged-stop\"/><text x=\"288\" y=\"90\" text-anchor=\"middle\" class=\"ds-tagged-name\">Storage</text><circle cx=\"376\" cy=\"60\" r=\"6\" class=\"ds-tagged-stop\"/><text x=\"386\" y=\"90\" text-anchor=\"end\" class=\"ds-tagged-name\">Families</text><line x1=\"376\" x2=\"376\" y1=\"30\" y2=\"48\" class=\"ds-tagged-tick\"/><circle cx=\"376\" cy=\"18\" r=\"12\" class=\"ds-tagged-tag\"/><text x=\"376\" y=\"23\" text-anchor=\"middle\" class=\"ds-tagged-num\">1</text><line x1=\"200\" x2=\"200\" y1=\"30\" y2=\"48\" class=\"ds-tagged-tick\"/><circle cx=\"200\" cy=\"18\" r=\"12\" class=\"ds-tagged-tag\"/><text x=\"200\" y=\"23\" text-anchor=\"middle\" class=\"ds-tagged-num\">2</text><line x1=\"24\" x2=\"24\" y1=\"30\" y2=\"48\" class=\"ds-tagged-tick\"/><circle cx=\"24\" cy=\"18\" r=\"12\" class=\"ds-tagged-tag\"/><text x=\"24\" y=\"23\" text-anchor=\"middle\" class=\"ds-tagged-num\">3</text><text x=\"218\" y=\"23\" class=\"ds-tagged-note\">Volunteers</text></svg>",
+      "css": ".ds-tagged { width: 100%; max-width: 28rem; height: auto; overflow: visible; font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; } .ds-tagged-line { stroke: var(--color-line, #0f766e); stroke-width: 3; stroke-linecap: round; } .ds-tagged-stop { fill: var(--color-ground, #f4f6f8); stroke: var(--color-line, #0f766e); stroke-width: 3; } .ds-tagged-stop.is-slow { fill: var(--color-line, #0f766e); } .ds-tagged-name, .ds-tagged-num, .ds-tagged-note { font-size: 15px; font-weight: 600; fill: var(--color-ink, #111418); } .ds-tagged-name.is-slow { fill: var(--color-line, #0f766e); } .ds-tagged-num { font-variant-numeric: tabular-nums; } .ds-tagged-tick { stroke: var(--color-rule, #cbd5e1); stroke-width: 1.5; } .ds-tagged-tag { fill: var(--color-ground, #f4f6f8); stroke: var(--color-ink, #111418); stroke-width: 2; }"
+    },
+    {
       "name": "Skip Link",
       "kind": "button",
       "refersTo": "skip-link",
@@ -251,10 +273,10 @@
   ],
   "narrative": {
     "northStar": "The Line",
-    "overview": "**Creative North Star: \"The Line\"**\n\nThe page is a process diagram you read. One teal stroke runs from Stores through Pickup to Sort, coils four times there, then straightens through Storage to Families. Everything else on the page is cool gray paper, near-black ink and a single grotesk, so the line and the few words it lights are the only color. Sort is the slow part, and the system says so twice: the line coils and slows there, and Sort is the one station drawn filled and larger.\n\nDensity is calm and editorial: a single reading column capped at 40rem at every width, at 17 to 18px, with chapters paced like a story rather than stamped from one template. The route map draws as the reader scrolls on every screen: pinned in the right column on wide screens, a compact strip in the sticky header below 1024px. Structure comes from thin rules, never from cards, panels or shadows. The two photographs are plain evidence: square-ish corners, a hairline ring, no lift.\n\nThe world refuses the charity-site default (warm photos as decoration, hearts, a donate button) and the dark data-journalism opposite. Numbers are small and real, shown plainly as bags and bars.\n\nMotion is functional and closed: the hero's three-beat rise (title, then lines at 250ms, 550ms and a slower 1600ms third line at 1100ms), the route line drawing with the story, hours bars growing by width together on one shared view timeline (so the 2h : 6h+ : 2h ratio is true on every frame), bags dropping into the row in staggered groups, and the header progress bar on the root scroll timeline. The animations live inside `prefers-reduced-motion: no-preference`, the scroll-linked ones also need `animation-timeline` support, and content is visible by default. The route line and the progress bar follow scroll position at every motion setting; under reduced motion they jump to position with no tween, because their transitions are `motion-safe` only.",
+    "overview": "**Creative North Star: \"The Line\"**\n\nThe page is a process diagram you read. One teal stroke runs from Stores through Pickup to Sort, coils four times there, then straightens through Storage to Families. Everything else on the page is cool gray paper, near-black ink and a single grotesk, so the line and the few words it lights are the only color. Sort is the slow part, and the system says so twice: the line coils and slows there, and Sort is the one station drawn filled and larger.\n\nDensity is calm and editorial: a single reading column capped at 40rem at every width, at 17 to 18px, with chapters paced like a story rather than stamped from one template. The route map draws as the reader scrolls on every screen: pinned in the right column on wide screens, a compact strip in the sticky header below 1024px. Structure comes from thin rules, never from cards, panels or shadows. The two photographs are plain evidence: square-ish corners, a hairline ring, no lift.\n\nThe world refuses the charity-site default (warm photos as decoration, hearts, a donate button) and the dark data-journalism opposite. Numbers are small and real, shown plainly as bags and bars. The few drawings beside the prose are authored diagrams of facts the paper already states, never pictures of things it does not.\n\nMotion is functional and closed: the hero's three-beat rise (title, then lines at 250ms, 550ms and a slower 1600ms third line at 1100ms), the route line drawing with the story, hours bars growing by width together on one shared view timeline (so the 2h : 6h+ : 2h ratio is true on every frame), bags dropping into the row in staggered groups, and the header progress bar on the root scroll timeline. The animations live inside `prefers-reduced-motion: no-preference`, the scroll-linked ones also need `animation-timeline` support, and content is visible by default. The route line and the progress bar follow scroll position at every motion setting; under reduced motion they jump to position with no tween, because their transitions are `motion-safe` only.",
     "keyCharacteristics": [
       "One accent, teal, reserved for the journey and the slow part.",
-      "Station dots (ringed circles) belong to process diagrams only: the route map and the flow diagram.",
+      "Station dots (ringed circles) belong to process diagrams only: the route map, the flow diagram and the tagged-route illustrations.",
       "Thin cool rules instead of containers; nothing on the page casts a shadow.",
       "Heavy, tightly tracked display type over a relaxed 1.7 line-height body.",
       "Chapter rhythm varies with the story: open, steady, slow, tight, back matter.",
@@ -285,14 +307,15 @@
     "dos": [
       "Do keep teal to the route, its reached stations, Sort, the changed questions, progress, focus and selection.",
       "Do keep the route line on screen at every width: pinned vertical map from 1024px, header strip below it.",
-      "Do use station dots only inside process diagrams (the route map and the flow diagram): hollow ring for ordinary, filled and larger for the slow one.",
+      "Do use station dots only inside process diagrams (the route map, the flow diagram and the tagged routes): hollow ring for ordinary, filled and larger for the slow one.",
       "Do separate content with 1px rules and a side label rather than boxes.",
       "Do keep prose in the 40rem column (capped at every width) at a 1.7 line-height, with display headings bold and tracked tight (-0.035em to -0.04em).",
       "Do pace chapters by their role in the story (open, steady, slow, tight, back) instead of repeating one spacing for all.",
       "Do show photos as evidence: 4px radius, 1px rule ring, a caption, no shadow.",
       "Do drive motion from scroll (view and scroll timelines, dashoffset), ease out exponentially (`cubic-bezier(0.16, 1, 0.3, 1)`), and only inside `prefers-reduced-motion: no-preference` with `animation-timeline` support. Transitions are `motion-safe`. Content is visible by default.",
+      "Do align labels on the shared 10rem column: labeled blocks and change rows use the same grid.",
       "Do show figures as counts and proportional bars in ink, with tabular numbers.",
-      "Do align labels on the shared 10rem column: labeled blocks and change rows use the same grid."
+      "Do draw new visuals only from facts already in the paper, label them in the paper's words, and hide them from screen readers beside the sentence they illustrate."
     ],
     "donts": [
       "Don't add hearts, a donate button or warm decorative photography; the photos are evidence with captions.",
@@ -301,6 +324,7 @@
       "Don't add a second accent color or a second typeface.",
       "Don't give anything a shadow, the Sections menu panel included.",
       "Don't use station rings as bullets, chips or decoration outside a process diagram.",
+      "Don't add invented photos, numbers or scale comparisons; an illustration with no source sentence in the paper does not ship.",
       "Don't add decorative reveals (fade-and-blur rises on headings, clip-path photo openings); motion must show the journey, a quantity or progress.",
       "Don't make any content depend on motion to appear; with reduced motion nothing animates or tweens, and the route line and progress bar still track scroll position."
     ]
