@@ -562,11 +562,13 @@ export function StoryPage(): JSX.Element {
           <Chapter section={sectionById("questions")} pace="steady">
             <div className="grid gap-10 md:grid-cols-2">
               <div>
-                <h3 className="font-semibold text-muted">{questions.intro}</h3>
+                <h3 className="text-balance font-semibold text-muted">
+                  {questions.intro}
+                </h3>
                 <NumberedList items={questions.starting} tone="muted" />
               </div>
               <div>
-                <h3 className="font-semibold text-line">
+                <h3 className="text-balance font-semibold text-line">
                   {questions.changedIntro}
                 </h3>
                 <NumberedList items={questions.changed} tone="line" />
