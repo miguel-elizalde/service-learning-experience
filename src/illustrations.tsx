@@ -13,30 +13,23 @@ interface RouteTag {
 }
 
 const ROUTE_STOPS: readonly RouteStop[] = [
-  { label: "Stores", x: 24 },
-  { label: "Pickup", x: 106 },
-  { label: "Sort", x: 188 },
-  { label: "Storage", x: 270 },
-  { label: "Families", x: 380 },
+  { label: "Stores", x: 30 },
+  { label: "Pickup", x: 115 },
+  { label: "Sort", x: 200 },
+  { label: "Storage", x: 285 },
+  { label: "Families", x: 370 },
 ];
 
 const LINE_Y = 64;
 const TAG_Y = 18;
 const TAG_RADIUS = 13;
-const LABEL_CLASS = "font-semibold text-[17px]";
+const LABEL_CLASS = "font-semibold text-[17px] max-sm:text-[21px]";
 
 function stopAnchor(index: number): "start" | "middle" | "end" {
   if (index === 0) {
     return "start";
   }
   return index === ROUTE_STOPS.length - 1 ? "end" : "middle";
-}
-
-function stopLabelX(stop: RouteStop, index: number): number {
-  if (index === 0) {
-    return stop.x - 10;
-  }
-  return index === ROUTE_STOPS.length - 1 ? stop.x + 10 : stop.x;
 }
 
 function IllustrationLabel({ text }: { readonly text: string }): JSX.Element {
@@ -54,7 +47,7 @@ function TaggedRoute({
     <div aria-hidden="true" className="space-y-3">
       <IllustrationLabel text={label} />
       <svg
-        viewBox="0 0 400 100"
+        viewBox="0 0 400 76"
         className="h-auto w-full max-w-[26rem] overflow-visible"
       >
         <line
@@ -66,7 +59,7 @@ function TaggedRoute({
           strokeWidth={2}
           strokeLinecap="round"
         />
-        {ROUTE_STOPS.map((stop, index) => {
+        {ROUTE_STOPS.map((stop) => {
           const slow = stop.label === "Sort";
           return (
             <g key={stop.label}>
@@ -79,14 +72,6 @@ function TaggedRoute({
                   slow ? "fill-line stroke-line" : "fill-ground stroke-ink"
                 }
               />
-              <text
-                x={stopLabelX(stop, index)}
-                y={LINE_Y + 32}
-                textAnchor={stopAnchor(index)}
-                className={`${LABEL_CLASS} ${slow ? "fill-line" : "fill-ink"}`}
-              >
-                {stop.label}
-              </text>
             </g>
           );
         })}
@@ -128,6 +113,33 @@ function TaggedRoute({
           </g>
         ))}
       </svg>
+      <StopNames />
+    </div>
+  );
+}
+
+function StopNames(): JSX.Element {
+  return (
+    <div className="relative h-11 w-full max-w-[26rem] sm:h-6">
+      {ROUTE_STOPS.map((stop, index) => {
+        const anchor = stopAnchor(index);
+        const shift =
+          anchor === "start"
+            ? "-translate-x-2"
+            : anchor === "end"
+              ? "-translate-x-[calc(100%-0.5rem)]"
+              : "-translate-x-1/2";
+        const row = index % 2 === 1 ? "top-5 sm:top-0" : "top-0";
+        return (
+          <span
+            key={stop.label}
+            className={`absolute font-semibold text-sm ${row} ${shift} ${stop.label === "Sort" ? "text-line" : "text-ink"}`}
+            style={{ left: `${(stop.x / 400) * 100}%` }}
+          >
+            {stop.label}
+          </span>
+        );
+      })}
     </div>
   );
 }
@@ -137,9 +149,9 @@ export function BenefitRoute(): JSX.Element {
     <TaggedRoute
       label="Who benefits most"
       tags={[
-        { x: 380, text: "1", pointsTo: 380 },
-        { x: 188, text: "2", pointsTo: 188, note: "Volunteers" },
-        { x: 24, text: "3", pointsTo: 24 },
+        { x: 370, text: "1", pointsTo: 370 },
+        { x: 200, text: "2", pointsTo: 200, note: "Volunteers" },
+        { x: 30, text: "3", pointsTo: 30 },
       ]}
     />
   );
@@ -150,10 +162,10 @@ export function ChangesRoute(): JSX.Element {
     <TaggedRoute
       label="Where each change helps"
       tags={[
-        { x: 88, text: "1", pointsTo: 106 },
-        { x: 124, text: "4", pointsTo: 106 },
-        { x: 188, text: "3", pointsTo: 188 },
-        { x: 380, text: "2", pointsTo: 380 },
+        { x: 97, text: "1", pointsTo: 115 },
+        { x: 133, text: "4", pointsTo: 115 },
+        { x: 200, text: "3", pointsTo: 200 },
+        { x: 370, text: "2", pointsTo: 370 },
       ]}
     />
   );
@@ -168,75 +180,46 @@ export function StorageFull(): JSX.Element {
   const width = 64;
   const full = [4, 80, 156];
   return (
-    <svg
-      viewBox="0 0 400 124"
-      aria-hidden="true"
-      className="h-auto w-full max-w-[26rem] overflow-visible"
-    >
-      {full.map((x) => (
+    <div aria-hidden="true" className="w-full max-w-[26rem] space-y-2">
+      <svg viewBox="0 0 400 84" className="h-auto w-full overflow-visible">
+        {full.map((x) => (
+          <path
+            key={`${x}`}
+            d={storagePath(x, width)}
+            className="fill-ink stroke-ink"
+            strokeWidth={2}
+            strokeLinejoin="round"
+          />
+        ))}
+        <line
+          x1={230}
+          x2={258}
+          y1={46}
+          y2={46}
+          className="stroke-ink"
+          strokeWidth={2}
+          strokeLinecap="round"
+        />
         <path
-          key={`${x}`}
-          d={storagePath(x, width)}
-          className="fill-ink stroke-ink"
+          d="M 252 40 L 260 46 L 252 52"
+          className="fill-none stroke-ink"
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d={storagePath(270, 112)}
+          className="fill-none stroke-muted"
           strokeWidth={2}
           strokeLinejoin="round"
         />
-      ))}
-      <text
-        x={74}
-        y={100}
-        textAnchor="middle"
-        className={`fill-ink ${LABEL_CLASS}`}
-      >
-        Last two times
-      </text>
-      <text
-        x={188}
-        y={100}
-        textAnchor="middle"
-        className={`fill-ink ${LABEL_CLASS}`}
-      >
-        This time
-      </text>
-      <line
-        x1={230}
-        x2={258}
-        y1={46}
-        y2={46}
-        className="stroke-ink"
-        strokeWidth={2}
-        strokeLinecap="round"
-      />
-      <path
-        d="M 252 40 L 260 46 L 252 52"
-        className="fill-none stroke-ink"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d={storagePath(270, 112)}
-        className="fill-none stroke-muted"
-        strokeWidth={2}
-        strokeLinejoin="round"
-      />
-      <text
-        x={326}
-        y={100}
-        textAnchor="middle"
-        className={`fill-muted ${LABEL_CLASS}`}
-      >
-        another person's
-      </text>
-      <text
-        x={326}
-        y={120}
-        textAnchor="middle"
-        className={`fill-muted ${LABEL_CLASS}`}
-      >
-        garage
-      </text>
-    </svg>
+      </svg>
+      <div className="grid grid-cols-[150fr_76fr_174fr] text-center font-semibold text-sm leading-snug">
+        <span className="text-ink">Last two times</span>
+        <span className="text-ink">This time</span>
+        <span className="text-muted">another person's garage</span>
+      </div>
+    </div>
   );
 }
 
