@@ -27,6 +27,15 @@
         "value": "1.0625rem",
         "createdAt": "2026-12-10T15:57:22.092Z",
         "reason": "Claude: 17px phone body size, DESIGN.md body is 17 to 18px"
+      },
+      {
+        "rule": "first-viewport-column-overflow",
+        "value": "*",
+        "files": [
+          "src/story-page.tsx"
+        ],
+        "createdAt": "2026-12-10T19:06:39.466Z",
+        "reason": "Claude: the short column is the sticky route map beside the long reading column, the layout DESIGN.md documents; finish reviewer judged it intended"
       }
     ]
   }
