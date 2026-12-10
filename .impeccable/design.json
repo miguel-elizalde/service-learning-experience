@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-10T19:01:08+00:00",
+  "generatedAt": "2026-12-10T20:00:00+00:00",
   "title": "Design System: The Slow Part of Giving",
   "extensions": {
     "colorMeta": {
@@ -95,23 +95,23 @@
       },
       "call": {
         "displayName": "Call",
-        "purpose": "The closing call to action, the largest text after the hero; 1.5rem below md."
+        "purpose": "The call to action after its first paragraph, the largest text after the hero; 1.5rem below md; the stains, holes and missing parts sentence in 700."
       },
       "emphasis": {
         "displayName": "Emphasis",
-        "purpose": "Bag-count finding (500) and the opening Forester story (400, 1.625); 1.25rem below md."
+        "purpose": "Lead sentences in full ink: bag-count finding, Every side lead and the call to action's first paragraph (500), the opening Forester story (400, 1.625); 1.25rem below md."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Numbered change items."
+        "purpose": "Change-row titles."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "All prose in the 40rem column at ink 90%; 1.0625rem below md."
+        "purpose": "All prose in the 40rem column (capped at every width) at ink 90%; 1.0625rem below md."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Captions, header nav, Sections menu, Question N lines, footer."
+        "purpose": "Captions, header nav, Sections menu, Question labels (h3, numbered 1 to 5), footer."
       }
     },
     "shadows": [],
@@ -138,30 +138,35 @@
       },
       {
         "name": "progress",
-        "value": "scaleX 0 -> 1 on scroll(root)",
-        "purpose": "Header progress bar; fallback steps per section with a 500ms transition."
+        "value": "scaleX(active / (sections - 1)), 0 at the top; on scroll(root) when supported and motion is allowed",
+        "purpose": "Header progress bar; fallback steps per section with a 500ms motion-safe transition."
       },
       {
         "name": "route-draw",
-        "value": "stroke-dashoffset, 1400ms ease-out intro to Stores, then 150ms per scroll update",
+        "value": "stroke-dashoffset, 1400ms ease-out intro to Stores, then 150ms per scroll update; both motion-safe",
         "purpose": "Route line in both orientations: Pickup by The questions, Sort by What I found, coil through the findings to the hours chart, Storage at Every side, Families at the end of the call to action (#cta-end)."
       },
       {
         "name": "reduced-motion",
-        "value": "no animation; smooth scroll off; route line fully drawn and all stations reached in both orientations",
-        "purpose": "All motion lives in prefers-reduced-motion: no-preference; scroll-linked parts also need @supports (animation-timeline: view())."
+        "value": "no animation or tween; smooth scroll off; route line and progress bar still follow scroll position and jump to it",
+        "purpose": "Animations live in prefers-reduced-motion: no-preference (scroll-linked ones also need @supports (animation-timeline: view())); transitions are motion-safe only."
+      },
+      {
+        "name": "header-title",
+        "value": "invisible, opacity 0 while the hero is active; motion-safe opacity transition",
+        "purpose": "The header title link appears once the reader leaves the hero."
       }
     ],
     "breakpoints": [
       {
         "name": "sm",
         "value": "640px",
-        "purpose": "Flow diagram becomes a row."
+        "purpose": "Flow diagram becomes a row; unusable bag dashes go from 5/3 to 3/4."
       },
       {
         "name": "md",
         "value": "768px",
-        "purpose": "Wider gutters, larger type, label grids and two question columns."
+        "purpose": "Wider gutters, larger type, the shared 10rem label grid and two question columns."
       },
       {
         "name": "lg",
@@ -175,7 +180,7 @@
       "name": "Progress Header",
       "kind": "nav",
       "refersTo": "progress-header",
-      "description": "Solid sticky header with section links (from 1024px) and a teal progress bar.",
+      "description": "Solid sticky header: title link hidden while the hero is active, section links from 1024px, and a teal progress bar at scaleX(active / (sections - 1)).",
       "html": "<header class=\"ds-header\"><div class=\"ds-header-row\"><a href=\"#\" class=\"ds-header-title\">The Slow Part of Giving</a><ol class=\"ds-header-nav\"><li><a href=\"#\">The problem</a></li><li><a href=\"#\" aria-current=\"step\">What I found</a></li><li><a href=\"#\">Every side</a></li></ol></div><div class=\"ds-header-progress\"></div></header>",
       "css": ".ds-header { background: var(--color-ground, #f4f6f8); border-bottom: 1px solid var(--color-rule, #cbd5e1); font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; } .ds-header-row { display: flex; height: 56px; align-items: center; justify-content: space-between; gap: 24px; padding: 0 24px; } .ds-header-title { font-weight: 600; color: var(--color-ink, #111418); letter-spacing: -0.025em; text-decoration: none; } .ds-header-nav { display: flex; gap: 20px; list-style: none; margin: 0; padding: 0; font-size: 0.875rem; } .ds-header-nav a { color: var(--color-muted, #4b5563); text-decoration: none; transition: color 150ms; } .ds-header-nav a:hover, .ds-header-nav a[aria-current=step] { color: var(--color-ink, #111418); } .ds-header-nav a[aria-current=step] { font-weight: 600; } .ds-header a:focus-visible { outline: 3px solid var(--color-line, #0f766e); outline-offset: 3px; border-radius: 6px; } .ds-header-progress { height: 2px; background: var(--color-line, #0f766e); transform-origin: left; transform: scaleX(0.5); }"
     },
@@ -183,7 +188,7 @@
       "name": "Sections Menu",
       "kind": "nav",
       "refersTo": "section-menu-panel",
-      "description": "Header nav below 1024px: native details/summary, a rule pill button and a bordered ground panel with no shadow.",
+      "description": "Header nav below 1024px: native details/summary, a rule pill button and a bordered ground panel with no shadow. Closes on link choice, Escape (focus back to the button) and an outside pointer press.",
       "html": "<details class=\"ds-menu\" open><summary>What I found<svg viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M2 4.5 6 8.5 10 4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></summary><nav aria-label=\"Sections\"><ol><li><a href=\"#\">The problem</a></li><li><a href=\"#\">The questions</a></li><li><a href=\"#\" aria-current=\"step\">What I found</a></li><li><a href=\"#\">Every side</a></li></ol></nav></details>",
       "css": ".ds-menu { position: relative; display: inline-block; font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; } .ds-menu summary { display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; border: 1px solid var(--color-rule, #cbd5e1); border-radius: 9999px; padding: 6px 12px; font-size: 0.875rem; color: var(--color-ink, #111418); transition: border-color 150ms; } .ds-menu summary::-webkit-details-marker { display: none; } .ds-menu summary:hover { border-color: var(--color-ink, #111418); } .ds-menu summary svg { width: 12px; height: 12px; transition: transform 150ms; } .ds-menu[open] summary svg { transform: rotate(180deg); } .ds-menu nav { margin-top: 8px; width: 240px; box-sizing: border-box; padding: 8px; background: var(--color-ground, #f4f6f8); border: 1px solid var(--color-rule, #cbd5e1); border-radius: 8px; } .ds-menu ol { list-style: none; margin: 0; padding: 0; } .ds-menu a { display: block; padding: 10px 12px; border-radius: 6px; color: var(--color-muted, #4b5563); text-decoration: none; transition: background 150ms, color 150ms; } .ds-menu a:hover { background: color-mix(in srgb, var(--color-rule, #cbd5e1) 40%, transparent); color: var(--color-ink, #111418); } .ds-menu a[aria-current=step] { font-weight: 600; color: var(--color-ink, #111418); } .ds-menu :focus-visible { outline: 3px solid var(--color-line, #0f766e); outline-offset: 3px; border-radius: 6px; }"
     },
@@ -207,9 +212,9 @@
       "name": "Flow Diagram",
       "kind": "custom",
       "refersTo": "station-dot-slow",
-      "description": "The journey inline: hollow teal-ringed dots, Sort filled and haloed.",
-      "html": "<ol class=\"ds-flow\"><li><span class=\"ds-flow-dot\"></span>Stores</li><li><span class=\"ds-flow-dot\"></span>Pickup</li><li class=\"is-slow\"><span class=\"ds-flow-dot\"></span>Sort</li><li><span class=\"ds-flow-dot\"></span>Storage</li><li><span class=\"ds-flow-dot\"></span>Families</li></ol>",
-      "css": ".ds-flow { display: flex; list-style: none; margin: 0; padding: 0; font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; } .ds-flow li { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; font-size: 1.125rem; font-weight: 500; color: var(--color-ink, #111418); } .ds-flow-dot { width: 16px; height: 16px; box-sizing: border-box; border-radius: 9999px; border: 4px solid var(--color-line, #0f766e); background: var(--color-ground, #f4f6f8); } .ds-flow .is-slow { color: var(--color-line, #0f766e); font-weight: 600; } .ds-flow .is-slow .ds-flow-dot { width: 24px; height: 24px; border: 0; background: var(--color-line, #0f766e); box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-line, #0f766e) 15%, transparent); }"
+      "description": "The journey inline, labeled How GOTH works: dots in uniform 24px slots joined by teal connectors (3px, 5px out of Sort); Sort filled, with a screen-reader (the slow part).",
+      "html": "<ol class=\"ds-flow\" aria-label=\"How GOTH works\"><li><span class=\"ds-flow-slot\"><span class=\"ds-flow-dot\"></span></span>Stores</li><li><span class=\"ds-flow-slot\"><span class=\"ds-flow-dot\"></span></span>Pickup</li><li class=\"is-slow\"><span class=\"ds-flow-slot\"><span class=\"ds-flow-dot\"></span></span>Sort</li><li><span class=\"ds-flow-slot\"><span class=\"ds-flow-dot\"></span></span>Storage</li><li><span class=\"ds-flow-slot\"><span class=\"ds-flow-dot\"></span></span>Families</li></ol>",
+      "css": ".ds-flow { display: flex; list-style: none; margin: 0; padding: 0; font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; } .ds-flow li { position: relative; flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; font-size: 1.125rem; font-weight: 500; color: var(--color-ink, #111418); } .ds-flow li:not(:last-child)::after { content: \"\"; position: absolute; left: 24px; right: 0; top: 10.5px; height: 3px; background: var(--color-line, #0f766e); } .ds-flow li.is-slow::after { top: 9.5px; height: 5px; } .ds-flow-slot { display: grid; place-items: center; width: 24px; height: 24px; } .ds-flow-dot { width: 16px; height: 16px; box-sizing: border-box; border-radius: 9999px; border: 4px solid var(--color-line, #0f766e); background: var(--color-ground, #f4f6f8); } .ds-flow .is-slow { color: var(--color-line, #0f766e); font-weight: 600; } .ds-flow .is-slow .ds-flow-dot { width: 24px; height: 24px; border: 0; background: var(--color-line, #0f766e); }"
     },
     {
       "name": "Hours Chart",
@@ -223,7 +228,7 @@
       "name": "Labeled Block",
       "kind": "card",
       "refersTo": "station-dot",
-      "description": "Not a card: a rule above and a plain 600 heading beside the prose, no ring.",
+      "description": "Not a card: a rule above and a plain 600 h3 in the shared 10rem label column beside the prose, no ring. Labels include Limits, Coordinator's advice, My rating, Conclusion, Critical thinking.",
       "html": "<div class=\"ds-labeled\"><h3>Limits</h3><p>Storage was already full, and the garage was borrowed.</p></div>",
       "css": ".ds-labeled { display: grid; grid-template-columns: 10rem 1fr; gap: 32px; border-top: 1px solid var(--color-rule, #cbd5e1); padding-top: 24px; font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; color: color-mix(in srgb, var(--color-ink, #111418) 90%, transparent); font-size: 1.125rem; line-height: 1.7; } .ds-labeled h3 { margin: 0; font-size: 1.125rem; font-weight: 600; color: var(--color-ink, #111418); } .ds-labeled p { margin: 0; }"
     },
@@ -231,7 +236,7 @@
       "name": "Photo Figure",
       "kind": "custom",
       "refersTo": "photo",
-      "description": "Evidence photo: 4px radius, 1px rule ring, no shadow, muted caption.",
+      "description": "Evidence photo: 4px radius, 1px rule ring, no shadow, muted caption. Figure 2 is also the og:image share card.",
       "html": "<figure class=\"ds-photo\"><div class=\"ds-photo-img\"></div><figcaption>Figure 1. Subaru Forester packed with donation bags. Photo by the author.</figcaption></figure>",
       "css": ".ds-photo { margin: 0; max-width: 16rem; font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; } .ds-photo-img { aspect-ratio: 3 / 4; border-radius: 4px; background: linear-gradient(160deg, #42454a, #111418); box-shadow: 0 0 0 1px var(--color-rule, #cbd5e1); } .ds-photo figcaption { margin-top: 12px; font-size: 0.875rem; line-height: 1.625; color: var(--color-muted, #4b5563); }"
     },
@@ -246,7 +251,7 @@
   ],
   "narrative": {
     "northStar": "The Line",
-    "overview": "**Creative North Star: \"The Line\"**\n\nThe page is a process diagram you read. One teal stroke runs from Stores through Pickup to Sort, coils four times there, then straightens through Storage to Families. Everything else on the page is cool gray paper, near-black ink and a single grotesk, so the line and the few words it lights are the only color. Sort is the slow part, and the system says so twice: the line coils and slows there, and Sort is the one station drawn filled and larger.\n\nDensity is calm and editorial: a single reading column of 40rem at 17 to 18px, with chapters paced like a story rather than stamped from one template. The route map draws as the reader scrolls on every screen: pinned in the right column on wide screens, a compact strip in the sticky header below 1024px. Structure comes from thin rules, never from cards, panels or shadows. The two photographs are plain evidence: square-ish corners, a hairline ring, no lift.\n\nThe world refuses the charity-site default (warm photos as decoration, hearts, a donate button) and the dark data-journalism opposite. Numbers are small and real, shown plainly as bags and bars.\n\nMotion is functional and closed: the hero's three-beat rise (title, then lines at 250ms, 550ms and a slower 1600ms third line at 1100ms), the route line drawing with the story, hours bars growing by width as they enter (the teal one over a longer range), bags dropping into the row in staggered groups, and the header progress bar on the root scroll timeline. All of it lives inside `prefers-reduced-motion: no-preference`, the scroll-linked parts also need `animation-timeline` support, and content is visible by default.",
+    "overview": "**Creative North Star: \"The Line\"**\n\nThe page is a process diagram you read. One teal stroke runs from Stores through Pickup to Sort, coils four times there, then straightens through Storage to Families. Everything else on the page is cool gray paper, near-black ink and a single grotesk, so the line and the few words it lights are the only color. Sort is the slow part, and the system says so twice: the line coils and slows there, and Sort is the one station drawn filled and larger.\n\nDensity is calm and editorial: a single reading column capped at 40rem at every width, at 17 to 18px, with chapters paced like a story rather than stamped from one template. The route map draws as the reader scrolls on every screen: pinned in the right column on wide screens, a compact strip in the sticky header below 1024px. Structure comes from thin rules, never from cards, panels or shadows. The two photographs are plain evidence: square-ish corners, a hairline ring, no lift.\n\nThe world refuses the charity-site default (warm photos as decoration, hearts, a donate button) and the dark data-journalism opposite. Numbers are small and real, shown plainly as bags and bars.\n\nMotion is functional and closed: the hero's three-beat rise (title, then lines at 250ms, 550ms and a slower 1600ms third line at 1100ms), the route line drawing with the story, hours bars growing by width as they enter (the teal one over a longer range), bags dropping into the row in staggered groups, and the header progress bar on the root scroll timeline. The animations live inside `prefers-reduced-motion: no-preference`, the scroll-linked ones also need `animation-timeline` support, and content is visible by default. The route line and the progress bar follow scroll position at every motion setting; under reduced motion they jump to position with no tween, because their transitions are `motion-safe` only.",
     "keyCharacteristics": [
       "One accent, teal, reserved for the journey and the slow part.",
       "Station dots (ringed circles) belong to process diagrams only: the route map and the flow diagram.",
@@ -282,11 +287,12 @@
       "Do keep the route line on screen at every width: pinned vertical map from 1024px, header strip below it.",
       "Do use station dots only inside process diagrams (the route map and the flow diagram): hollow ring for ordinary, filled and larger for the slow one.",
       "Do separate content with 1px rules and a side label rather than boxes.",
-      "Do keep prose in the 40rem column at a 1.7 line-height, with display headings bold and tracked tight (-0.035em to -0.04em).",
+      "Do keep prose in the 40rem column (capped at every width) at a 1.7 line-height, with display headings bold and tracked tight (-0.035em to -0.04em).",
       "Do pace chapters by their role in the story (open, steady, slow, tight, back) instead of repeating one spacing for all.",
       "Do show photos as evidence: 4px radius, 1px rule ring, a caption, no shadow.",
-      "Do drive motion from scroll (view and scroll timelines, dashoffset), ease out exponentially (`cubic-bezier(0.16, 1, 0.3, 1)`), and only inside `prefers-reduced-motion: no-preference` with `animation-timeline` support. Content is visible by default.",
-      "Do show figures as counts and proportional bars in ink, with tabular numbers."
+      "Do drive motion from scroll (view and scroll timelines, dashoffset), ease out exponentially (`cubic-bezier(0.16, 1, 0.3, 1)`), and only inside `prefers-reduced-motion: no-preference` with `animation-timeline` support. Transitions are `motion-safe`. Content is visible by default.",
+      "Do show figures as counts and proportional bars in ink, with tabular numbers.",
+      "Do align labels on the shared 10rem column: labeled blocks and change rows use the same grid."
     ],
     "donts": [
       "Don't add hearts, a donate button or warm decorative photography; the photos are evidence with captions.",
@@ -296,7 +302,7 @@
       "Don't give anything a shadow, the Sections menu panel included.",
       "Don't use station rings as bullets, chips or decoration outside a process diagram.",
       "Don't add decorative reveals (fade-and-blur rises on headings, clip-path photo openings); motion must show the journey, a quantity or progress.",
-      "Don't make any content depend on motion to appear; with reduced motion the line is fully drawn and everything is static."
+      "Don't make any content depend on motion to appear; with reduced motion nothing animates or tweens, and the route line and progress bar still track scroll position."
     ]
   }
 }

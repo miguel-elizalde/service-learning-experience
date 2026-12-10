@@ -171,6 +171,39 @@ function EmphasizedProse({
   );
 }
 
+function CallToAction({
+  paragraphs,
+}: {
+  readonly paragraphs: readonly string[];
+}): JSX.Element {
+  const [lead, ...rest] = paragraphs;
+  const phrase = "Check for stains, holes, and missing parts.";
+  return (
+    <div className="space-y-8">
+      {lead === undefined ? null : (
+        <p className="font-medium text-ink text-xl leading-relaxed md:text-2xl">
+          {lead}
+        </p>
+      )}
+      {rest.map((paragraph) => {
+        const [before, ...after] = paragraph.split(phrase);
+        return (
+          <p
+            key={paragraph}
+            className="font-medium text-2xl text-ink leading-snug tracking-[-0.015em] md:text-[2.25rem]"
+          >
+            {before}
+            {after.length === 0 ? null : (
+              <strong className="font-bold">{phrase}</strong>
+            )}
+            {after.join(phrase)}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
 function Chapter({
   section,
   pace,
@@ -226,21 +259,34 @@ function FlowDiagram({
   readonly steps: readonly string[];
 }): JSX.Element {
   return (
-    <ol className="flow grid gap-4 sm:flex sm:items-start sm:gap-0">
-      {steps.map((step) => {
+    <ol
+      aria-label="How GOTH works"
+      className="grid gap-4 sm:flex sm:items-start sm:gap-0"
+    >
+      {steps.map((step, index) => {
         const slow = step === "Sort";
+        const last = index === steps.length - 1;
+        const connector = slow
+          ? "after:left-[9.5px] after:w-[5px] sm:after:top-[9.5px] sm:after:h-[5px]"
+          : "after:left-[10.5px] after:w-[3px] sm:after:top-[10.5px] sm:after:h-[3px]";
         return (
           <li
             key={step}
-            className="flow-step relative flex items-center gap-3 sm:flex-1 sm:flex-col sm:items-start"
+            className={`relative flex items-center gap-3 sm:flex-1 sm:flex-col sm:items-start ${
+              last
+                ? ""
+                : `after:absolute after:top-6 after:-bottom-4 after:bg-line sm:after:right-0 sm:after:bottom-auto sm:after:left-6 sm:after:w-auto ${connector}`
+            }`}
           >
-            <span
-              className={
-                slow
-                  ? "size-6 rounded-full bg-line ring-8 ring-line/15"
-                  : "size-4 rounded-full border-4 border-line bg-ground"
-              }
-            />
+            <span className="grid size-6 shrink-0 place-items-center">
+              <span
+                className={
+                  slow
+                    ? "size-6 rounded-full bg-line"
+                    : "size-4 rounded-full border-4 border-line bg-ground"
+                }
+              />
+            </span>
             <span
               className={
                 slow
@@ -249,6 +295,7 @@ function FlowDiagram({
               }
             >
               {step}
+              {slow ? <span className="sr-only"> (the slow part)</span> : null}
             </span>
           </li>
         );
@@ -265,7 +312,7 @@ function BagIcon({ usable }: { readonly usable: boolean }): JSX.Element {
         className={
           usable
             ? "fill-ink stroke-ink"
-            : "fill-none stroke-muted [stroke-dasharray:3_4]"
+            : "fill-none stroke-muted [stroke-dasharray:5_3] sm:[stroke-dasharray:3_4]"
         }
         strokeWidth="2.5"
         strokeLinecap="round"
@@ -330,21 +377,23 @@ function QuestionLabel({
   readonly question: string;
 }): JSX.Element {
   return (
-    <p className="text-muted text-sm">
+    <h3 className="text-balance font-normal text-muted text-sm">
       <span className="mr-2 font-semibold text-ink tabular-nums">
         Question {number}
-      </span>
+      </span>{" "}
       {question}
-    </p>
+    </h3>
   );
 }
 
 function NumberedList({
   items,
   tone,
+  start,
 }: {
   readonly items: readonly string[];
   readonly tone: "muted" | "line";
+  readonly start: number;
 }): JSX.Element {
   return (
     <ol className="mt-4 space-y-3">
@@ -353,7 +402,7 @@ function NumberedList({
           <span
             className={`font-semibold tabular-nums ${tone === "line" ? "text-line" : "text-muted"}`}
           >
-            {index + 1}
+            {start + index}
           </span>
           <span className={tone === "line" ? "font-medium text-ink" : ""}>
             {item}
@@ -372,7 +421,7 @@ function Labeled({
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <div className="grid gap-3 border-rule border-t pt-6 md:grid-cols-[12rem_1fr] md:gap-8">
+    <div className="grid gap-3 border-rule border-t pt-6 md:grid-cols-[10rem_1fr] md:gap-8">
       <h3 className="font-semibold text-ink">{label}</h3>
       {children}
     </div>
@@ -387,6 +436,32 @@ function SectionMenu({ active }: { readonly active: number }): JSX.Element {
       menuRef.current.open = false;
     }
   }
+  useEffect(() => {
+    function closeOnEscape(event: KeyboardEvent): void {
+      const menu = menuRef.current;
+      if (event.key === "Escape" && menu !== null && menu.open) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
+    }
+    function closeOnOutsidePointer(event: PointerEvent): void {
+      const menu = menuRef.current;
+      if (
+        menu !== null &&
+        menu.open &&
+        event.target instanceof Node &&
+        !menu.contains(event.target)
+      ) {
+        menu.open = false;
+      }
+    }
+    document.addEventListener("keydown", closeOnEscape);
+    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("pointerdown", closeOnOutsidePointer);
+    };
+  }, []);
   return (
     <details ref={menuRef} className="group relative lg:hidden">
       <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-rule px-3 py-1.5 text-ink text-sm transition-colors hover:border-ink [&::-webkit-details-marker]:hidden">
@@ -433,7 +508,10 @@ function ProgressHeader({ active }: { readonly active: number }): JSX.Element {
   return (
     <header className="sticky top-0 z-20 border-rule border-b bg-ground">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-6 md:px-10">
-        <a href="#start" className="font-semibold text-ink tracking-tight">
+        <a
+          href="#start"
+          className={`font-semibold text-ink tracking-tight motion-safe:transition-opacity ${active === 0 ? "invisible opacity-0" : "opacity-100"}`}
+        >
           {hero.title}
         </a>
         <nav aria-label="Sections" className="hidden lg:block">
@@ -461,8 +539,8 @@ function ProgressHeader({ active }: { readonly active: number }): JSX.Element {
         />
       </div>
       <div
-        className="progress h-0.5 origin-left bg-line transition-transform duration-500"
-        style={{ transform: `scaleX(${(active + 1) / SECTIONS.length})` }}
+        className="progress h-0.5 origin-left bg-line motion-safe:transition-transform motion-safe:duration-500"
+        style={{ transform: `scaleX(${active / (SECTIONS.length - 1)})` }}
       />
     </header>
   );
@@ -515,6 +593,7 @@ export function StoryPage(): JSX.Element {
   const active = useActiveSection(SECTIONS);
   const [first, second, third] = hero.lines;
   const [firstQuestion, secondQuestion, thirdQuestion] = questions.starting;
+  const [fourthQuestion, fifthQuestion] = questions.changed;
 
   return (
     <div className="min-h-dvh bg-ground font-sans text-ink selection:bg-line selection:text-white">
@@ -526,7 +605,7 @@ export function StoryPage(): JSX.Element {
       </a>
       <ProgressHeader active={active} />
       <div className="mx-auto grid max-w-6xl gap-16 px-6 md:px-10 lg:grid-cols-[minmax(0,40rem)_1fr]">
-        <main className="text-[1.0625rem] text-ink/90 leading-[1.7] md:text-lg">
+        <main className="max-w-[40rem] text-[1.0625rem] text-ink/90 leading-[1.7] md:text-lg">
           <section
             id="start"
             aria-labelledby="start-title"
@@ -565,13 +644,17 @@ export function StoryPage(): JSX.Element {
                 <h3 className="text-balance font-semibold text-muted">
                   {questions.intro}
                 </h3>
-                <NumberedList items={questions.starting} tone="muted" />
+                <NumberedList
+                  items={questions.starting}
+                  tone="muted"
+                  start={1}
+                />
               </div>
               <div>
                 <h3 className="text-balance font-semibold text-line">
                   {questions.changedIntro}
                 </h3>
-                <NumberedList items={questions.changed} tone="line" />
+                <NumberedList items={questions.changed} tone="line" start={4} />
               </div>
             </div>
           </Chapter>
@@ -600,23 +683,37 @@ export function StoryPage(): JSX.Element {
           </Chapter>
 
           <Chapter section={sectionById("sides")} pace="tight">
-            <Prose paragraphs={sides.beneficiaries} />
-            <Labeled label="Limits">
-              <Prose paragraphs={sides.limits} />
-            </Labeled>
+            <Prose
+              paragraphs={sides.beneficiaries}
+              className="font-medium text-ink text-xl md:text-2xl"
+            />
+            <div className="space-y-4">
+              <QuestionLabel number={4} question={fourthQuestion} />
+              <Labeled label="Limits">
+                <Prose paragraphs={sides.limits} />
+              </Labeled>
+            </div>
             <Prose paragraphs={sides.study} />
           </Chapter>
 
           <Chapter section={sectionById("changes")} pace="tight">
-            <Prose paragraphs={changes.intro} />
+            <Labeled label="Coordinator's advice">
+              <Prose paragraphs={changes.intro} />
+            </Labeled>
+            <QuestionLabel number={5} question={fifthQuestion} />
             <ol className="divide-y divide-rule border-rule border-t">
               {changes.items.map((item, index) => (
                 <li
                   key={item.label}
-                  className="grid gap-2 py-6 md:grid-cols-[12rem_1fr] md:gap-8"
+                  className="grid gap-2 py-6 md:grid-cols-[10rem_1fr] md:gap-8"
                 >
                   <h3 className="grid grid-cols-[1.5rem_1fr] font-semibold text-ink text-xl tracking-tight">
-                    <span className="text-muted tabular-nums">{index + 1}</span>
+                    <span
+                      aria-hidden="true"
+                      className="text-muted tabular-nums"
+                    >
+                      {index + 1}
+                    </span>
                     {item.label}
                   </h3>
                   <Prose paragraphs={item.reason} />
@@ -632,16 +729,15 @@ export function StoryPage(): JSX.Element {
           </Chapter>
 
           <Chapter section={sectionById("finish")} pace="steady">
-            <Prose paragraphs={finish.conclusion} />
+            <Labeled label="Conclusion">
+              <Prose paragraphs={finish.conclusion} />
+            </Labeled>
             <Prose paragraphs={finish.why} />
             <Labeled label="Critical thinking">
               <Prose paragraphs={finish.criticalThinking} />
             </Labeled>
             <div className="pt-8 md:pt-16">
-              <Prose
-                paragraphs={finish.callToAction}
-                className="font-medium text-2xl text-ink leading-snug tracking-[-0.015em] md:text-[2.25rem]"
-              />
+              <CallToAction paragraphs={finish.callToAction} />
               <span id="cta-end" aria-hidden="true" className="block" />
             </div>
           </Chapter>

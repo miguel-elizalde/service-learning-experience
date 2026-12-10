@@ -102,10 +102,6 @@ function documentTop(id: string): number | undefined {
     : element.getBoundingClientRect().top + window.scrollY;
 }
 
-function prefersReducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 function drawnLengthForScroll(
   orientation: Orientation,
   keys: readonly ScrollKey[],
@@ -158,9 +154,7 @@ function attachRouteProgress(
   let frame = 0;
   function drawToScrollPosition(): void {
     frame = 0;
-    const drawn = prefersReducedMotion()
-      ? total
-      : drawnLengthForScroll(orientation, keys, samples, total);
+    const drawn = drawnLengthForScroll(orientation, keys, samples, total);
     onProgress({ drawn, total, stopLengths });
   }
   function scheduleDraw(): void {
@@ -270,8 +264,8 @@ export function DonationLine({
               strokeWidth={vertical ? 5 : 3}
               className={
                 reached
-                  ? "fill-line stroke-line transition-colors duration-500"
-                  : "fill-ground stroke-rule transition-colors duration-500"
+                  ? "fill-line stroke-line motion-safe:transition-colors motion-safe:duration-500"
+                  : "fill-ground stroke-rule motion-safe:transition-colors motion-safe:duration-500"
               }
             />
             {vertical ? (
@@ -299,7 +293,7 @@ export function DonationLine({
     return svg;
   }
   return (
-    <div className="mx-auto flex h-full w-full max-w-[22.5rem] flex-col justify-center">
+    <div className="flex h-full w-full max-w-[22.5rem] flex-col justify-center">
       <div className="aspect-[360/28] w-full">{svg}</div>
       <div className="relative h-5 w-full">
         {stops.map((stop, index) => {
