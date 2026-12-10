@@ -377,7 +377,7 @@ function QuestionLabel({
   readonly question: string;
 }): JSX.Element {
   return (
-    <h3 className="font-normal text-muted text-sm">
+    <h3 className="text-balance font-normal text-muted text-sm">
       <span className="mr-2 font-semibold text-ink tabular-nums">
         Question {number}
       </span>{" "}
