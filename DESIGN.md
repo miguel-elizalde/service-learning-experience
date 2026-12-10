@@ -53,6 +53,10 @@ typography:
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.6
+  illustration-label:
+    fontFamily: "Schibsted Grotesk, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 600
 rounded:
   photo: "4px"
   panel: "8px"
@@ -108,6 +112,15 @@ components:
   photo:
     rounded: "{rounded.photo}"
     width: "32rem"
+  illustration:
+    textColor: "{colors.ink}"
+    typography: "{typography.illustration-label}"
+    width: "28rem"
+  route-tag:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    size: "24px"
   skip-link:
     backgroundColor: "{colors.ink}"
     textColor: "#ffffff"
@@ -125,13 +138,13 @@ The page is a process diagram you read. One teal stroke runs from Stores through
 
 Density is calm and editorial: a single reading column capped at 40rem at every width, at 17 to 18px, with chapters paced like a story rather than stamped from one template. The route map draws as the reader scrolls on every screen: pinned in the right column on wide screens, a compact strip in the sticky header below 1024px. Structure comes from thin rules, never from cards, panels or shadows. The two photographs are plain evidence: square-ish corners, a hairline ring, no lift.
 
-The world refuses the charity-site default (warm photos as decoration, hearts, a donate button) and the dark data-journalism opposite. Numbers are small and real, shown plainly as bags and bars.
+The world refuses the charity-site default (warm photos as decoration, hearts, a donate button) and the dark data-journalism opposite. Numbers are small and real, shown plainly as bags and bars. The few drawings beside the prose are authored diagrams of facts the paper already states, never pictures of things it does not.
 
 Motion is functional and closed: the hero's three-beat rise (title, then lines at 250ms, 550ms and a slower 1600ms third line at 1100ms), the route line drawing with the story, hours bars growing by width together on one shared view timeline (so the 2h : 6h+ : 2h ratio is true on every frame), bags dropping into the row in staggered groups, and the header progress bar on the root scroll timeline. The animations live inside `prefers-reduced-motion: no-preference`, the scroll-linked ones also need `animation-timeline` support, and content is visible by default. The route line and the progress bar follow scroll position at every motion setting; under reduced motion they jump to position with no tween, because their transitions are `motion-safe` only.
 
 **Key Characteristics:**
 - One accent, teal, reserved for the journey and the slow part.
-- Station dots (ringed circles) belong to process diagrams only: the route map and the flow diagram.
+- Station dots (ringed circles) belong to process diagrams only: the route map, the flow diagram and the tagged-route illustrations.
 - Thin cool rules instead of containers; nothing on the page casts a shadow.
 - Heavy, tightly tracked display type over a relaxed 1.7 line-height body.
 - Chapter rhythm varies with the story: open, steady, slow, tight, back matter.
@@ -142,13 +155,13 @@ Motion is functional and closed: the hero's three-beat rise (title, then lines a
 A cool, nearly colorless paper-and-ink palette with one deep teal that means "the donation's path".
 
 ### Primary
-- **Route Teal** (`line`): the drawn route line and its reached station dots, Sort in the flow diagram, the Sorting bar in the hours chart, the hero's third line ("The slow part comes afterwards."), the header progress bar, the flow diagram's connector lines, and the changed-questions column head and its numbers. That last use is intentional: the changed questions are where the story turns, so they carry the line's color. Functional uses: the focus ring and text selection.
+- **Route Teal** (`line`): the drawn route line and its reached station dots, Sort in the flow diagram, the line, stops and Sort name in the tagged-route illustrations, the Sorting bar in the hours chart, the hero's third line ("The slow part comes afterwards."), the header progress bar, the flow diagram's connector lines, and the changed-questions column head and its numbers. That last use is intentional: the changed questions are where the story turns, so they carry the line's color. Functional uses: the focus ring and text selection.
 
 ### Neutral
 - **Cool Paper** (`ground`): the page background, the header, the Sections menu panel, the hollow fill of unreached and ordinary station dots.
-- **Graphite Ink** (`ink`): headings, the hero, the opening story and call to action, usable bags, the non-slow hours bars, "Question N" labels, strong phrases, reference links, change-row titles. Body prose sits at ink 90%.
-- **Slate Muted** (`muted`): captions, the byline, nav links at rest, the starting-questions column, unusable (dashed) bags, the map's detail labels and unreached station names, list numbers, the footer.
-- **Mist Rule** (`rule`): hairline dividers, the header bottom border (at 70%), the photo ring, the Sections menu borders, link underlines at rest, the dotted unreached track under the route line, unreached station rings, the scrollbar thumb.
+- **Graphite Ink** (`ink`): headings, the hero, the opening story and call to action, usable bags, the non-slow hours bars, "Question N" labels, strong phrases, reference links, change-row titles, illustration fills, labels, tags and arrows. Body prose sits at ink 90%; the question text in a Question label at ink 80%.
+- **Slate Muted** (`muted`): captions, the byline, nav links at rest, the starting-questions column, unusable (dashed) bags and the dashed outlines that mean "not usable" in the illustrations (the borrowed garage, the missing part), the map's detail labels and unreached station names, list numbers, the footer.
+- **Mist Rule** (`rule`): hairline dividers, the header bottom border (at 70%), the photo ring, the Sections menu borders, link underlines at rest, the dotted unreached track under the route line, unreached station rings, the tick under each route tag, the scrollbar thumb.
 
 ### Named Rules
 **The One Line Rule.** Teal marks the journey, the slow part, the changed questions and where the reader is. If a teal element is not on the route, about Sort, the changed questions or progress, it should be ink.
@@ -164,13 +177,15 @@ A cool, nearly colorless paper-and-ink palette with one deep teal that means "th
 
 ### Hierarchy
 - **Display** (700, clamp 2.75rem to 6rem, 0.95, -0.04em): the hero title only, balanced.
-- **Headline** (700, -0.035em, balanced): chapter titles, sized by the chapter's pace. Open, steady and slow chapters use 2.25rem mobile to 3.75rem from md; tight chapters 1.875rem to 3rem; back matter (Sources) 1.5rem.
+- **Headline** (700, -0.035em, balanced): chapter titles. Every graded chapter (open, steady, slow and tight) uses 2.25rem mobile to 3.75rem from md; pace changes only spacing. Back matter (Sources) is 1.5rem.
 - **Lede** (500, clamp 1.5rem to 2rem, 1.25, -0.02em): the three hero lines.
 - **Call** (500, 1.5rem mobile to 2.25rem from md, 1.375, -0.015em): the call to action after its first paragraph, with "Check for stains, holes, and missing parts." set in 700. After the hero it is the largest text on the page.
-- **Emphasis** (1.25rem mobile to 1.5rem from md, full ink): lead sentences. At 500: the bag-count finding, the lead of Every side, and the call to action's first paragraph (1.625 line-height). At 400 with a 1.625 line-height: the opening Forester story.
+- **Emphasis** (1.25rem mobile to 1.5rem from md, full ink): lead sentences. At 500: the bag-count finding, the planet paragraph that closes Question 3, the lead of Every side, and the call to action's first paragraph (1.625 line-height). At 400 with a 1.625 line-height: the opening Forester story.
 - **Title** (600, 1.25rem, tight tracking): change-row titles. Smaller sub-heads (labeled-block labels, column heads) are 600 at body size.
 - **Body** (400, 1.0625rem mobile to 1.125rem from md, 1.7): all prose, inside a 40rem column (about 70ch). Paragraphs 20px apart. Paragraphs, list items and captions use `text-wrap: pretty`.
-- **Label** (400, 0.875rem): figure captions, header nav, the Sections menu button, Question labels, footer. Question labels are `h3` elements: "Question N" in 600 ink tabular figures, then the question in muted; below sm "Question N" sits on its own line. Prose keeps numbers with their units ("11.3 million", "2 hours") on one line. Strip station names are 0.75rem 600.
+- **Question label** (body size, 1.0625rem mobile to 1.125rem from md, balanced): `h3` elements; "Question N" in 600 ink tabular figures, then the question in ink at 80% and 400. Below sm "Question N" sits on its own line.
+- **Label** (400, 0.875rem): figure captions, header nav, the Sections menu button, the "Donations thrown out" heading (600 ink), footer. Prose keeps numbers with their units ("11.3 million", "2 hours") on one line. Strip station names are 0.75rem 600.
+- **Illustration label** (600, 15px in a 400-wide viewBox): stop names, tag numbers and notes inside the SVG illustrations. The viewBox scales, so it renders about 13px on phones and about 17px at the full 28rem.
 
 Column heads in The questions are the paper's own sentences, not invented labels. Numbered lists set their numbers as 600 tabular-number spans in a 1.5rem column, never as list markers. Questions are numbered 1 to 5 across the page: the starting list counts 1 to 3, the changed list continues at 4 and 5, and the Question labels in the findings use the same numbers. References render as APA: titles in italics, URLs as ink links with a rule underline (4px offset) that turns ink on hover; Sources sits at 1rem with a hanging indent.
 
@@ -187,16 +202,18 @@ Chapters set their own pace (top space, title size, space from title to body, sp
 - **Open** (The problem): 64px / 96px from md, 40px to body, 48px blocks.
 - **Steady** (The questions, Finish line): 112px / 160px, 40px, 48px blocks.
 - **Slow** (What I found): 144px / 224px, 96px / 144px below, 48px to body, 64px / 96px blocks. The findings get the most air because they are the slow part.
-- **Tight** (Every side, What I'd change): 80px / 112px, smaller title, 32px to body, 40px blocks.
+- **Tight** (Every side, What I'd change): 80px / 112px, the same title size, 32px to body, 40px blocks.
 - **Back** (Sources): 128px / 192px of margin, then a 1px rule, 40px, a 1.5rem title, 1rem text, 32px blocks.
 
 From md, labeled blocks and the change rows share one two-column label grid with a 10rem label column and a 32px gap, so their labels align down the page; the questions sit in two columns. The call to action is set off by 32px (64px from md) of extra space.
 
-The sticky header's title row is 56px tall. Its title link is invisible while the hero is the active section and appears (opacity, `motion-safe` transition) once the reader moves on. From lg the row holds the full section nav. Below lg it holds a Sections menu, and a second row (56px, 72px from md) carries the route strip, aligned with the title. The title link truncates and the menu button never wraps, so the row stays one line down to 320px. Anchors offset by 96px so titles clear the header. The footer sits outside `main`, under the reading column: a ruled row with the title linking back to the top, and the byline.
+What I found holds three Question groups, each a question label over its evidence: Question 1 has the bag row, the bag-count finding and Figure 2; Question 2 has the interview and the research paragraph; Question 3 has the hours chart, its prose and the planet paragraph. The critical-thinking research paragraph ("Giving back is important...") sits in the Critical thinking block of Finish line. Illustrations sit directly under the paper sentence they draw: the tagged routes under the Every side lead and under Coordinator's advice, the storage drawing inside Limits, the halved bars after the Wu study, the checklist 40px under the call to action.
+
+The sticky header's title row is 56px tall. Its title link is invisible while the hero is the active section and appears (opacity, `motion-safe` transition) once the reader moves on. From lg the row holds the full section nav. Below lg it holds a Sections menu, and a second row (56px, 72px from md) carries the route strip, aligned with the title. The title link truncates and the menu button never wraps, so the row stays one line down to 320px. Below 380px the title link is hidden, leaving the menu alone in the row. Anchors offset by 96px so titles clear the header. The active section and the route's scroll keys are read at one line, min(60% of the viewport, 480px) from the top. The footer sits outside `main`, under the reading column: a ruled row with the title linking back to the top, and the byline.
 
 ## Elevation & Depth
 
-Flat, with no shadows anywhere. Depth comes from tone (ground vs ink) and hairline rules. The sticky header is solid ground with a rule; nothing is translucent. The photo's 1px rule ring is a flat outline, not lift.
+Flat, with no shadows anywhere, the illustrations included. Depth comes from tone (ground vs ink) and hairline rules. The sticky header is solid ground with a rule; nothing is translucent. The photo's 1px rule ring is a flat outline, not lift.
 
 ### Named Rules
 **The Paper Rule.** Text, photos and diagrams sit on the ground, never in raised boxes. If something needs grouping, give it a rule above it and a label beside it.
@@ -245,7 +262,16 @@ Thirteen bag icons in one 13-column row (max 44rem, 6px gaps, 12px from md). Eac
 Evidence, not decoration: a 3:4 image up to 32rem wide, 4px radius, a 1px rule ring, no shadow, lazy-loaded, with its caption 12px below in muted label type. The caption is also the alt text. Figure 2 (the donations photo) doubles as the share image: `index.html` carries `og:title`, `og:description`, `og:url`, `og:image` and `twitter:card` (`summary_large_image`).
 
 ### Change List
-Numbered rows between rules (top, bottom and between), introduced by the Question 5 label directly above. Each row: an `h3` holding a muted tabular number (`aria-hidden`, the list already numbers it) and a 1.25rem 600 ink title in the shared 10rem label column, reason prose beside it from md.
+Numbered rows between rules (top, bottom and between), introduced by the Question 5 label, the Coordinator's advice block and the changes route above. Each row: an `h3` holding a muted tabular number (`aria-hidden`, the list already numbers it) and a 1.25rem 600 ink title in the shared 10rem label column, reason prose beside it from md.
+
+### Illustrations
+Authored SVG drawings of facts already in the paper, each placed beside the sentence it draws and hidden from screen readers (`aria-hidden`), since that sentence already says it. Labels use only the paper's words or short UI labels. No shadows, no photos, no numbers or scales the paper does not give. Each sits up to 28rem wide on a 400-unit viewBox, so it scales about 0.86x on phones and 1.12x at full width.
+- **Tagged route (base):** a straight 3px teal line through the five stops; hollow teal-ringed stops (radius 6, ground fill), Sort filled and larger (radius 9); stop names 15px 600 ink, Sort's teal. Tags are ink-ring circles (radius 12, 2px ring, ground fill) with a 600 tabular number, on a 1.5px rule tick above a stop; an optional ink note sits beside a tag.
+- **Benefit route** (Every side lead): tags 1 at Families, 2 at Sort with the note "Volunteers", 3 at Stores, in the coordinator's order.
+- **Changes route** (What I'd change, after Coordinator's advice): tags 1 and 4 at Pickup, 3 at Sort, 2 at Families, matching the four change rows.
+- **Storage full** (inside Limits): three solid ink gabled storage outlines labeled Before, Before, This time; an ink arrow to a dashed muted outline (dash 5/4) labeled "another person's garage", in the bag row's dash language for "not usable".
+- **Thrown out, halved** (after the Wu study): a "Donations thrown out" label, then Hours Chart rows in ink: Before at the full 80% bar, After at half with the word "half". No numbers, because the paper gives none.
+- **Check before you give** (under the call to action): three 44px icons with 600 ink labels from the call to action. Stains: an ink blob in a ruled swatch. Holes: a torn ground-colored opening in a solid ink swatch. Missing parts: three ink squares and one dashed muted square.
 
 ### Skip Link
 Hidden until focused, then a fixed ink pill top-left with white text.
@@ -255,7 +281,7 @@ Hidden until focused, then a fixed ink pill top-left with white text.
 ### Do:
 - **Do** keep teal to the route, its reached stations, Sort, the changed questions, progress, focus and selection.
 - **Do** keep the route line on screen at every width: pinned vertical map from 1024px, header strip below it.
-- **Do** use station dots only inside process diagrams (the route map and the flow diagram): hollow ring for ordinary, filled and larger for the slow one.
+- **Do** use station dots only inside process diagrams (the route map, the flow diagram and the tagged routes): hollow ring for ordinary, filled and larger for the slow one.
 - **Do** separate content with 1px rules and a side label rather than boxes.
 - **Do** keep prose in the 40rem column (capped at every width) at a 1.7 line-height, with display headings bold and tracked tight (-0.035em to -0.04em).
 - **Do** pace chapters by their role in the story (open, steady, slow, tight, back) instead of repeating one spacing for all.
@@ -263,6 +289,7 @@ Hidden until focused, then a fixed ink pill top-left with white text.
 - **Do** drive motion from scroll (view and scroll timelines, dashoffset), ease out exponentially (`cubic-bezier(0.16, 1, 0.3, 1)`), and only inside `prefers-reduced-motion: no-preference` with `animation-timeline` support. Transitions are `motion-safe`. Content is visible by default.
 - **Do** align labels on the shared 10rem column: labeled blocks and change rows use the same grid.
 - **Do** show figures as counts and proportional bars in ink, with tabular numbers.
+- **Do** draw new visuals only from facts already in the paper, label them in the paper's words, and hide them from screen readers beside the sentence they illustrate.
 
 ### Don't:
 - **Don't** add hearts, a donate button or warm decorative photography; the photos are evidence with captions.
@@ -271,5 +298,6 @@ Hidden until focused, then a fixed ink pill top-left with white text.
 - **Don't** add a second accent color or a second typeface.
 - **Don't** give anything a shadow, the Sections menu panel included.
 - **Don't** use station rings as bullets, chips or decoration outside a process diagram.
+- **Don't** add invented photos, numbers or scale comparisons; an illustration with no source sentence in the paper does not ship.
 - **Don't** add decorative reveals (fade-and-blur rises on headings, clip-path photo openings); motion must show the journey, a quantity or progress.
 - **Don't** make any content depend on motion to appear; with reduced motion nothing animates or tweens, and the route line and progress bar still track scroll position.
