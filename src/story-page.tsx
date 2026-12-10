@@ -90,7 +90,7 @@ const PACE_CLASSES: Readonly<
   },
   tight: {
     section: "pt-20 pb-4 md:pt-28",
-    title: "text-3xl md:text-5xl",
+    title: "text-4xl md:text-6xl",
     body: "mt-8 space-y-10",
   },
   back: {
@@ -101,6 +101,7 @@ const PACE_CLASSES: Readonly<
 };
 
 const ANCHOR = 0.6;
+const ANCHOR_MAX = 480;
 
 function useActiveSection(sections: readonly Section[]): number {
   const [active, setActive] = useState(0);
@@ -108,7 +109,7 @@ function useActiveSection(sections: readonly Section[]): number {
     let frame = 0;
     function findActiveSection(): void {
       frame = 0;
-      const line = window.innerHeight * ANCHOR;
+      const line = Math.min(window.innerHeight * ANCHOR, ANCHOR_MAX);
       const index = sections.findLastIndex((section) => {
         const element = document.getElementById(section.id);
         return element !== null && element.getBoundingClientRect().top <= line;
@@ -390,7 +391,7 @@ function QuestionLabel({
   readonly question: string;
 }): JSX.Element {
   return (
-    <h3 className="text-balance font-normal text-muted text-sm">
+    <h3 className="text-balance font-normal text-[1.0625rem] text-ink/80 md:text-lg">
       <span className="block font-semibold text-ink tabular-nums sm:mr-2 sm:inline">
         Question {number}
       </span>{" "}
@@ -530,7 +531,7 @@ function ProgressHeader({ active }: { readonly active: number }): JSX.Element {
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-6 md:px-10">
         <a
           href="#start"
-          className={`min-w-0 truncate font-semibold text-ink tracking-tight motion-safe:transition-opacity ${active === 0 ? "invisible opacity-0" : "opacity-100"}`}
+          className={`min-w-0 truncate font-semibold text-ink tracking-tight motion-safe:transition-opacity max-[380px]:hidden ${active === 0 ? "invisible opacity-0" : "opacity-100"}`}
         >
           {hero.title}
         </a>
@@ -690,19 +691,23 @@ export function StoryPage(): JSX.Element {
                 paragraphs={findings.bagsText}
                 className="font-medium text-ink text-xl md:text-2xl"
               />
+              <Photo figure={findings.figure} />
             </div>
-            <div className="space-y-4">
+            <div className="space-y-5">
               <QuestionLabel number={2} question={secondQuestion} />
-              <Prose paragraphs={findings.interview} />
+              <Prose
+                paragraphs={[...findings.interview, ...findings.research]}
+              />
             </div>
-            <Prose paragraphs={findings.research} />
-            <Photo figure={findings.figure} />
             <div className="space-y-6">
               <QuestionLabel number={3} question={thirdQuestion} />
               <HoursChart />
               <Prose paragraphs={findings.hoursText} />
+              <Prose
+                paragraphs={findings.planet}
+                className="font-medium text-ink text-xl md:text-2xl"
+              />
             </div>
-            <Prose paragraphs={findings.planet} />
           </Chapter>
 
           <Chapter section={sectionById("sides")} pace="tight">
@@ -753,10 +758,10 @@ export function StoryPage(): JSX.Element {
 
           <Chapter section={sectionById("finish")} pace="steady">
             <Labeled label="Conclusion">
-              <Prose paragraphs={[...finish.conclusion, ...finish.why]} />
+              <Prose paragraphs={finish.conclusion} />
             </Labeled>
             <Labeled label="Critical thinking">
-              <Prose paragraphs={finish.criticalThinking} />
+              <Prose paragraphs={[...finish.criticalThinking, ...finish.why]} />
             </Labeled>
             <div className="pt-8 md:pt-16">
               <CallToAction paragraphs={finish.callToAction} />

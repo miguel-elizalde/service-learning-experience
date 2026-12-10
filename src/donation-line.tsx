@@ -62,6 +62,7 @@ const LAYOUTS: Readonly<Record<Orientation, Layout>> = {
 
 const COIL_TURNS = 8;
 const ANCHOR = 0.6;
+const ANCHOR_MAX = 480;
 const SAMPLES = 400;
 
 function routePoint(
@@ -108,7 +109,8 @@ function drawnLengthForScroll(
   samples: readonly Sample[],
   total: number,
 ): number {
-  const position = window.scrollY + window.innerHeight * ANCHOR;
+  const position =
+    window.scrollY + Math.min(window.innerHeight * ANCHOR, ANCHOR_MAX);
   const anchored = keys.flatMap((key) => {
     const top = documentTop(key.anchorId);
     return top === undefined
