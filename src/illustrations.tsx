@@ -270,7 +270,7 @@ function HoleIcon(): JSX.Element {
         strokeLinejoin="round"
       />
       <path
-        d="M 18 22 L 21 20 L 23 22 L 26 21 L 27 25 L 29 27 L 26 29 L 26 32 L 22 31 L 19 33 L 18 29 L 15 27 L 17 25 Z"
+        d="M 20 26 C 22 23.5, 26 23, 28.5 24.5 L 27.5 26.5 L 30 27.5 C 30.5 31, 28 34, 24.5 34.5 L 25 32.5 L 22 33.5 C 19.5 32, 18.5 29, 20 26 Z"
         className="fill-ground"
       />
     </svg>
