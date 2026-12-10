@@ -66,7 +66,7 @@ export const problem: Problem = {
   expectation: [
     "Going in, I expected it to be easy. I thought I might need two trips to reach 10 hours, but one was more than enough.",
   ],
-  flow: ["Stores", "Pickup", "Sort", "Storage", "Family event"],
+  flow: ["Stores", "Pickup", "Sort", "Storage", "Families"],
 };
 
 export interface Questions {
@@ -212,9 +212,61 @@ export const finish: Finish = {
   ],
 };
 
-export const references: readonly string[] = [
-  "De La Torre Pacheco, S., Eftekhar, M., & Wu, C. (2023). Improving the quality of in-kind donations: A field experiment. Manufacturing & Service Operations Management, 25(5), 1677–1691. https://doi.org/10.1287/msom.2023.1214",
-  "Eyler, J., & Giles, D. E., Jr. (1999). Where’s the learning in service-learning? Jossey-Bass.",
-  "U.S. Environmental Protection Agency. (2026, March 19). Textiles: Material-specific data. https://www.epa.gov/facts-and-figures-about-materials-waste-and-recycling/textiles-material-specific-data",
-  "Wu, C. (2024, August 30). How charities with thrift shops can get better quality donations. The Chronicle of Philanthropy. https://www.philanthropy.com/news/how-charities-with-thrift-shops-can-get-better-quality-donations/",
+export type ReferencePart =
+  | { readonly kind: "text"; readonly text: string }
+  | { readonly kind: "italic"; readonly text: string }
+  | { readonly kind: "link"; readonly href: string };
+
+export type Reference = readonly ReferencePart[];
+
+function plain(text: string): ReferencePart {
+  return { kind: "text", text };
+}
+
+function italic(text: string): ReferencePart {
+  return { kind: "italic", text };
+}
+
+function link(href: string): ReferencePart {
+  return { kind: "link", href };
+}
+
+export function referenceText(reference: Reference): string {
+  return reference
+    .map((part) => (part.kind === "link" ? part.href : part.text))
+    .join("");
+}
+
+export const references: readonly Reference[] = [
+  [
+    plain(
+      "De La Torre Pacheco, S., Eftekhar, M., & Wu, C. (2023). Improving the quality of in-kind donations: A field experiment. ",
+    ),
+    italic("Manufacturing & Service Operations Management, 25"),
+    plain("(5), 1677–1691. "),
+    link("https://doi.org/10.1287/msom.2023.1214"),
+  ],
+  [
+    plain("Eyler, J., & Giles, D. E., Jr. (1999). "),
+    italic("Where’s the learning in service-learning?"),
+    plain(" Jossey-Bass."),
+  ],
+  [
+    plain("U.S. Environmental Protection Agency. (2026, March 19). "),
+    italic("Textiles: Material-specific data"),
+    plain(". "),
+    link(
+      "https://www.epa.gov/facts-and-figures-about-materials-waste-and-recycling/textiles-material-specific-data",
+    ),
+  ],
+  [
+    plain(
+      "Wu, C. (2024, August 30). How charities with thrift shops can get better quality donations. ",
+    ),
+    italic("The Chronicle of Philanthropy"),
+    plain(". "),
+    link(
+      "https://www.philanthropy.com/news/how-charities-with-thrift-shops-can-get-better-quality-donations/",
+    ),
+  ],
 ];
