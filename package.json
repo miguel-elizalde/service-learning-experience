@@ -8,7 +8,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "check": "biome check --linter-enabled=false . && oxlint --type-aware --type-check .",
-    "check:menu": "vite build && node scripts/check-menu.ts"
+    "check:menu": "vite build && node scripts/check-menu.ts",
+    "check:scroll": "vite build && node scripts/check-scroll.ts"
   },
   "dependencies": {
     "@tanstack/react-router": "1.170.46",

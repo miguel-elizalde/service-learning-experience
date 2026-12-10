@@ -200,11 +200,12 @@ function CallToAction({
           {lead}
         </p>
       )}
-      {rest.map((paragraph) => {
+      {rest.map((paragraph, index) => {
         const [before, ...after] = paragraph.split(phrase);
         return (
           <p
             key={paragraph}
+            id={index === rest.length - 1 ? "cta-end" : undefined}
             className="font-medium text-2xl text-ink leading-snug tracking-[-0.015em] md:text-[2.25rem]"
           >
             {before}
@@ -237,7 +238,7 @@ function Chapter({
     >
       <h2
         id={`${section.id}-title`}
-        className={`scroll-mt-32 text-balance font-bold text-ink tracking-[-0.035em] md:scroll-mt-36 ${classes.title}`}
+        className={`scroll-mt-32 text-balance font-bold text-ink tracking-[-0.035em] md:scroll-mt-36 short:scroll-mt-20 ${classes.title}`}
       >
         {section.label}
       </h2>
@@ -493,7 +494,7 @@ function SectionMenu({ active }: { readonly active: number }): JSX.Element {
   return (
     <details
       ref={menuRef}
-      className="group relative ml-auto shrink-0 lg:hidden"
+      className="group relative ml-auto shrink-0 py-1.5 lg:hidden"
     >
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 whitespace-nowrap rounded-full border border-rule px-4 text-ink text-sm transition-colors hover:border-ink [&::-webkit-details-marker]:hidden">
         {active === 0 || current === undefined ? (
@@ -545,13 +546,23 @@ function SectionMenu({ active }: { readonly active: number }): JSX.Element {
 function ProgressHeader({ active }: { readonly active: number }): JSX.Element {
   return (
     <header className="sticky top-0 z-20 border-rule border-b bg-ground">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-6 md:px-10">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-6 md:px-10">
         <a
           href="#start"
-          className={`min-w-0 truncate font-semibold text-ink tracking-tight motion-safe:transition-opacity max-[380px]:hidden ${active === 0 ? "invisible opacity-0" : "opacity-100"}`}
+          className={`flex h-14 min-w-0 flex-1 items-center font-semibold text-ink tracking-tight motion-safe:transition-opacity max-[380px]:hidden short:hidden ${active === 0 ? "invisible opacity-0" : "opacity-100"}`}
         >
-          {hero.title}
+          <span className="truncate">{hero.title}</span>
         </a>
+        <div
+          aria-hidden="true"
+          className="order-last h-14 basis-full pt-1 pb-2 md:h-[4.5rem] lg:hidden short:order-none short:h-14 short:flex-1 short:basis-0 short:py-1 short:*:max-w-[22.5rem]"
+        >
+          <DonationLine
+            orientation="horizontal"
+            stops={JOURNEY}
+            keys={JOURNEY_KEYS}
+          />
+        </div>
         <nav aria-label="Sections" className="hidden lg:block">
           <ol className="flex gap-5 text-sm">
             {SECTIONS.slice(1).map((section, index) => (
@@ -570,17 +581,7 @@ function ProgressHeader({ active }: { readonly active: number }): JSX.Element {
         <SectionMenu active={active} />
       </div>
       <div
-        aria-hidden="true"
-        className="mx-auto h-14 max-w-6xl px-6 pt-1 pb-2 md:h-[4.5rem] md:px-10 lg:hidden"
-      >
-        <DonationLine
-          orientation="horizontal"
-          stops={JOURNEY}
-          keys={JOURNEY_KEYS}
-        />
-      </div>
-      <div
-        className="progress h-0.5 origin-left bg-line motion-safe:transition-transform motion-safe:duration-500"
+        className="progress h-0.5 max-lg:hidden origin-left bg-line motion-safe:transition-transform motion-safe:duration-500"
         style={{ transform: `scaleX(${active / (SECTIONS.length - 1)})` }}
       />
     </header>
@@ -811,7 +812,6 @@ export function StoryPage(): JSX.Element {
               <div className="mt-10">
                 <CheckBeforeYouGive />
               </div>
-              <span id="cta-end" aria-hidden="true" className="block" />
             </div>
           </Chapter>
 
