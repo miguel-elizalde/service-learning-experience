@@ -463,8 +463,8 @@ function SectionMenu({ active }: { readonly active: number }): JSX.Element {
     };
   }, []);
   return (
-    <details ref={menuRef} className="group relative lg:hidden">
-      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-rule px-3 py-1.5 text-ink text-sm transition-colors hover:border-ink [&::-webkit-details-marker]:hidden">
+    <details ref={menuRef} className="group relative shrink-0 lg:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 whitespace-nowrap rounded-full border border-rule px-4 text-ink text-sm transition-colors hover:border-ink [&::-webkit-details-marker]:hidden">
         {active === 0 || current === undefined ? "Sections" : current.label}
         <svg
           viewBox="0 0 12 12"
@@ -507,10 +507,10 @@ function SectionMenu({ active }: { readonly active: number }): JSX.Element {
 function ProgressHeader({ active }: { readonly active: number }): JSX.Element {
   return (
     <header className="sticky top-0 z-20 border-rule border-b bg-ground">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-6 md:px-10">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-6 md:px-10">
         <a
           href="#start"
-          className={`font-semibold text-ink tracking-tight motion-safe:transition-opacity ${active === 0 ? "invisible opacity-0" : "opacity-100"}`}
+          className={`min-w-0 truncate font-semibold text-ink tracking-tight motion-safe:transition-opacity ${active === 0 ? "invisible opacity-0" : "opacity-100"}`}
         >
           {hero.title}
         </a>
@@ -531,7 +531,10 @@ function ProgressHeader({ active }: { readonly active: number }): JSX.Element {
         </nav>
         <SectionMenu active={active} />
       </div>
-      <div aria-hidden="true" className="h-14 px-6 pt-1 pb-2 lg:hidden">
+      <div
+        aria-hidden="true"
+        className="mx-auto h-14 max-w-6xl px-6 pt-1 pb-2 md:h-[4.5rem] md:px-10 lg:hidden"
+      >
         <DonationLine
           orientation="horizontal"
           stops={JOURNEY}
@@ -564,7 +567,7 @@ function ReferenceLine({
               <a
                 key={part.href}
                 href={part.href}
-                className="text-ink underline decoration-rule underline-offset-4 hover:decoration-ink"
+                className="text-ink underline decoration-rule underline-offset-4 [overflow-wrap:anywhere] hover:decoration-ink"
               >
                 {part.href}
               </a>
@@ -605,7 +608,7 @@ export function StoryPage(): JSX.Element {
       </a>
       <ProgressHeader active={active} />
       <div className="mx-auto grid max-w-6xl gap-16 px-6 md:px-10 lg:grid-cols-[minmax(0,40rem)_1fr]">
-        <main className="max-w-[40rem] text-[1.0625rem] text-ink/90 leading-[1.7] md:text-lg">
+        <main className="min-w-0 max-w-[40rem] text-[1.0625rem] text-ink/90 leading-[1.7] md:text-lg">
           <section
             id="start"
             aria-labelledby="start-title"
