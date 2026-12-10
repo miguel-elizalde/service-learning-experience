@@ -33,19 +33,35 @@ const SECTIONS: readonly Section[] = [
 ];
 
 const JOURNEY: readonly JourneyStop[] = [
-  { label: "Stores", detail: "Donations", y: 40 },
-  { label: "Pickup", detail: "2h loading", y: 165 },
-  { label: "Sort", detail: "6h+ sorting", y: 290 },
-  { label: "Storage", detail: "2h to storage", y: 505 },
-  { label: "Families", detail: "Family event", y: 610 },
+  { label: "Stores", detail: "Donations", at: { vertical: 40, horizontal: 6 } },
+  {
+    label: "Pickup",
+    detail: "2h loading",
+    at: { vertical: 165, horizontal: 92 },
+  },
+  {
+    label: "Sort",
+    detail: "6h+ sorting",
+    at: { vertical: 290, horizontal: 165 },
+  },
+  {
+    label: "Storage",
+    detail: "2h to storage",
+    at: { vertical: 505, horizontal: 270 },
+  },
+  {
+    label: "Families",
+    detail: "Family event",
+    at: { vertical: 610, horizontal: 354 },
+  },
 ];
 
 const JOURNEY_KEYS: readonly ScrollKey[] = [
-  { anchorId: "start", y: 290 },
-  { anchorId: "findings-title", y: 300 },
-  { anchorId: "hours", y: 420 },
-  { anchorId: "sides-title", y: 505 },
-  { anchorId: "finish-title", y: 610 },
+  { anchorId: "start", at: { vertical: 290, horizontal: 165 } },
+  { anchorId: "findings-title", at: { vertical: 300, horizontal: 175 } },
+  { anchorId: "hours", at: { vertical: 420, horizontal: 235 } },
+  { anchorId: "sides-title", at: { vertical: 505, horizontal: 270 } },
+  { anchorId: "finish-title", at: { vertical: 610, horizontal: 354 } },
 ];
 
 const SIDES = ["Stores", "GOTH", "Families", "Volunteers", "Me"] as const;
@@ -228,7 +244,7 @@ function HoursChart(): JSX.Element {
             <span
               className={
                 entry.atLeast
-                  ? "hours-bar h-4 rounded-full bg-line [mask-image:linear-gradient(90deg,#000_80%,transparent)]"
+                  ? "hours-bar h-4 rounded-full bg-line [mask-image:linear-gradient(90deg,#000_85%,transparent)]"
                   : "hours-bar h-4 rounded-full bg-ink"
               }
               style={{ width: `${(entry.hours / longest) * 80}%` }}
@@ -298,6 +314,13 @@ function ProgressHeader({ active }: { readonly active: number }): JSX.Element {
           </ol>
         </nav>
         <span className="text-muted text-sm lg:hidden">{current?.label}</span>
+      </div>
+      <div aria-hidden="true" className="h-14 px-6 pt-1 pb-2 md:hidden">
+        <DonationLine
+          orientation="horizontal"
+          stops={JOURNEY}
+          keys={JOURNEY_KEYS}
+        />
       </div>
       <div
         className="progress h-0.5 origin-left bg-line transition-transform duration-500"
@@ -464,7 +487,11 @@ export function StoryPage(): JSX.Element {
         </main>
         <aside aria-hidden="true" className="hidden md:block">
           <div className="sticky top-24 h-[min(calc(100svh-8rem),40rem)]">
-            <DonationLine stops={JOURNEY} keys={JOURNEY_KEYS} />
+            <DonationLine
+              orientation="vertical"
+              stops={JOURNEY}
+              keys={JOURNEY_KEYS}
+            />
           </div>
         </aside>
       </div>
