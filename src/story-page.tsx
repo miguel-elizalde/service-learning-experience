@@ -1,4 +1,4 @@
-import { type JSX, type ReactNode, useState } from "react";
+import { type JSX, type ReactNode, useEffect, useState } from "react";
 import {
   changes,
   type Figure,
@@ -10,20 +10,75 @@ import {
   references,
   sides,
 } from "./content.ts";
-import { DonationLine, type Station } from "./donation-line.tsx";
+import {
+  DonationLine,
+  type JourneyStop,
+  type ScrollKey,
+} from "./donation-line.tsx";
 
-const STATIONS: readonly Station[] = [
-  { id: "start", label: "Start", slow: false },
-  { id: "problem", label: "The problem", slow: false },
-  { id: "questions", label: "The questions", slow: false },
-  { id: "findings", label: "What I found", slow: true },
-  { id: "sides", label: "Every side", slow: false },
-  { id: "changes", label: "What I'd change", slow: false },
-  { id: "finish", label: "Finish line", slow: false },
-  { id: "sources", label: "Sources", slow: false },
+interface Section {
+  readonly id: string;
+  readonly label: string;
+}
+
+const SECTIONS: readonly Section[] = [
+  { id: "start", label: "Start" },
+  { id: "problem", label: "The problem" },
+  { id: "questions", label: "The questions" },
+  { id: "findings", label: "What I found" },
+  { id: "sides", label: "Every side" },
+  { id: "changes", label: "What I'd change" },
+  { id: "finish", label: "Finish line" },
+  { id: "sources", label: "Sources" },
+];
+
+const JOURNEY: readonly JourneyStop[] = [
+  { label: "Stores", detail: "Donations", y: 40 },
+  { label: "Pickup", detail: "2h loading", y: 165 },
+  { label: "Sort", detail: "6h+ sorting", y: 290 },
+  { label: "Storage", detail: "2h to storage", y: 505 },
+  { label: "Families", detail: "Family event", y: 610 },
+];
+
+const JOURNEY_KEYS: readonly ScrollKey[] = [
+  { anchorId: "start", y: 290 },
+  { anchorId: "findings-title", y: 300 },
+  { anchorId: "hours", y: 420 },
+  { anchorId: "sides-title", y: 505 },
+  { anchorId: "finish-title", y: 610 },
 ];
 
 const SIDES = ["Stores", "GOTH", "Families", "Volunteers", "Me"] as const;
+
+const ANCHOR = 0.6;
+
+function useActiveSection(sections: readonly Section[]): number {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    let frame = 0;
+    function findActiveSection(): void {
+      frame = 0;
+      const line = window.innerHeight * ANCHOR;
+      const index = sections.findLastIndex((section) => {
+        const element = document.getElementById(section.id);
+        return element !== null && element.getBoundingClientRect().top <= line;
+      });
+      setActive(Math.max(0, index));
+    }
+    function scheduleCheck(): void {
+      if (frame === 0) {
+        frame = requestAnimationFrame(findActiveSection);
+      }
+    }
+    findActiveSection();
+    window.addEventListener("scroll", scheduleCheck, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", scheduleCheck);
+      cancelAnimationFrame(frame);
+    };
+  }, [sections]);
+  return active;
+}
 
 function Prose({
   paragraphs,
@@ -33,7 +88,7 @@ function Prose({
   readonly className?: string;
 }): JSX.Element {
   return (
-    <div className={`reveal space-y-5 ${className}`}>
+    <div className={`space-y-5 ${className}`}>
       {paragraphs.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
@@ -42,27 +97,25 @@ function Prose({
 }
 
 function Chapter({
-  station,
-  title,
+  section,
   children,
 }: {
-  readonly station: Station;
-  readonly title: string;
+  readonly section: Section;
   readonly children: ReactNode;
 }): JSX.Element {
   return (
     <section
-      id={station.id}
-      aria-labelledby={`${station.id}-title`}
+      id={section.id}
+      aria-labelledby={`${section.id}-title`}
       className="scroll-mt-24 pt-28 pb-8 md:pt-40"
     >
       <h2
-        id={`${station.id}-title`}
+        id={`${section.id}-title`}
         className="reveal text-balance font-bold text-4xl text-ink tracking-[-0.035em] md:text-6xl"
       >
-        {title}
+        {section.label}
       </h2>
-      <div className="mt-10 space-y-12">{children}</div>
+      <div className="chapter-body mt-10 space-y-12">{children}</div>
     </section>
   );
 }
@@ -72,14 +125,17 @@ function Photo({ figure }: { readonly figure: Figure }): JSX.Element {
     <figure className="reveal-photo max-w-md">
       <img
         src={figure.src}
-        alt={figure.alt}
+        alt={figure.caption}
         width={figure.width}
         height={figure.height}
         loading="lazy"
         decoding="async"
         className="aspect-[3/4] w-full rounded-3xl object-cover shadow-[0_24px_48px_-24px_rgb(17_20_24/0.35)]"
       />
-      <figcaption className="mt-4 text-muted text-sm leading-relaxed">
+      <figcaption
+        aria-hidden="true"
+        className="mt-4 text-muted text-sm leading-relaxed"
+      >
         {figure.caption}
       </figcaption>
     </figure>
@@ -92,7 +148,7 @@ function FlowDiagram({
   readonly steps: readonly string[];
 }): JSX.Element {
   return (
-    <ol className="reveal flow grid gap-4 sm:flex sm:items-start sm:gap-0">
+    <ol className="flow grid gap-4 sm:flex sm:items-start sm:gap-0">
       {steps.map((step) => {
         const slow = step === "Sort";
         return (
@@ -161,7 +217,7 @@ function BagRow(): JSX.Element {
 function HoursChart(): JSX.Element {
   const longest = Math.max(...findings.hours.map((entry) => entry.hours));
   return (
-    <dl className="space-y-5">
+    <dl id="hours" className="space-y-5">
       {findings.hours.map((entry) => (
         <div
           key={entry.label}
@@ -189,10 +245,10 @@ function HoursChart(): JSX.Element {
 
 function SidesRow(): JSX.Element {
   return (
-    <ul className="reveal flex flex-wrap gap-x-8 gap-y-3 border-rule border-y py-5">
+    <ul className="flex flex-wrap gap-x-8 gap-y-3 border-rule border-y py-5">
       {SIDES.map((side) => (
         <li key={side} className="flex items-center gap-2 font-medium text-lg">
-          <span className="size-2.5 rounded-full bg-line" />
+          <span className="size-2.5 rounded-full border-2 border-ink" />
           {side}
         </li>
       ))}
@@ -208,15 +264,18 @@ function Labeled({
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <div className="reveal rounded-3xl border border-rule bg-white/60 p-6 md:p-8">
-      <h3 className="font-semibold text-line">{label}</h3>
-      <div className="mt-3">{children}</div>
+    <div className="grid gap-3 border-rule border-t pt-6 md:grid-cols-[10rem_1fr] md:gap-8">
+      <h3 className="flex items-start gap-2 font-semibold text-ink">
+        <span className="mt-1.5 size-3 shrink-0 rounded-full border-[3px] border-ink" />
+        {label}
+      </h3>
+      {children}
     </div>
   );
 }
 
 function ProgressHeader({ active }: { readonly active: number }): JSX.Element {
-  const current = STATIONS[active] ?? STATIONS[0];
+  const current = SECTIONS[active] ?? SECTIONS[0];
   return (
     <header className="sticky top-0 z-20 border-rule/70 border-b bg-ground/85 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-6 md:px-10">
@@ -225,14 +284,14 @@ function ProgressHeader({ active }: { readonly active: number }): JSX.Element {
         </a>
         <nav aria-label="Sections" className="hidden lg:block">
           <ol className="flex gap-5 text-sm">
-            {STATIONS.slice(1).map((station, index) => (
-              <li key={station.id}>
+            {SECTIONS.slice(1).map((section, index) => (
+              <li key={section.id}>
                 <a
-                  href={`#${station.id}`}
+                  href={`#${section.id}`}
                   aria-current={index + 1 === active ? "step" : undefined}
-                  className="text-muted transition-colors hover:text-ink aria-[current=step]:font-semibold aria-[current=step]:text-line"
+                  className="text-muted transition-colors hover:text-ink aria-[current=step]:font-semibold aria-[current=step]:text-ink"
                 >
-                  {station.label}
+                  {section.label}
                 </a>
               </li>
             ))}
@@ -242,23 +301,22 @@ function ProgressHeader({ active }: { readonly active: number }): JSX.Element {
       </div>
       <div
         className="progress h-0.5 origin-left bg-line transition-transform duration-500"
-        style={{ transform: `scaleX(${(active + 1) / STATIONS.length})` }}
+        style={{ transform: `scaleX(${(active + 1) / SECTIONS.length})` }}
       />
     </header>
   );
 }
 
-function stationById(id: string): Station {
-  const found = STATIONS.find((entry) => entry.id === id);
+function sectionById(id: string): Section {
+  const found = SECTIONS.find((entry) => entry.id === id);
   if (found === undefined) {
-    throw new Error(`Unknown station: ${id}`);
+    throw new Error(`Unknown section: ${id}`);
   }
   return found;
 }
 
 export function StoryPage(): JSX.Element {
-  const [story, setStory] = useState<HTMLDivElement | null>(null);
-  const [active, setActive] = useState(0);
+  const active = useActiveSection(SECTIONS);
   const [first, second, third] = hero.lines;
 
   return (
@@ -270,17 +328,8 @@ export function StoryPage(): JSX.Element {
         Skip to the story
       </a>
       <ProgressHeader active={active} />
-      <div
-        ref={setStory}
-        className="relative mx-auto max-w-6xl pr-6 pl-14 md:pr-64 md:pl-10"
-      >
-        <DonationLine
-          container={story}
-          stations={STATIONS}
-          active={active}
-          onActive={setActive}
-        />
-        <main className="max-w-[40rem] text-[1.0625rem] text-ink/90 leading-[1.7] md:text-lg">
+      <div className="mx-auto grid max-w-6xl gap-16 px-6 md:grid-cols-[minmax(0,40rem)_1fr] md:px-10">
+        <main className="text-[1.0625rem] text-ink/90 leading-[1.7] md:text-lg">
           <section
             id="start"
             aria-labelledby="start-title"
@@ -288,7 +337,7 @@ export function StoryPage(): JSX.Element {
           >
             <h1
               id="start-title"
-              className="hero-title text-balance font-bold text-[clamp(2.75rem,8vw,6rem)] text-ink leading-[0.95] tracking-[-0.045em]"
+              className="hero-title text-balance font-bold text-[clamp(2.75rem,8vw,6rem)] text-ink leading-[0.95] tracking-[-0.04em]"
             >
               {hero.title}
             </h1>
@@ -302,7 +351,7 @@ export function StoryPage(): JSX.Element {
             </p>
           </section>
 
-          <Chapter station={stationById("problem")} title="The problem">
+          <Chapter section={sectionById("problem")}>
             <Prose paragraphs={problem.story} />
             <Photo figure={problem.figure} />
             <Prose paragraphs={problem.goth} />
@@ -310,9 +359,9 @@ export function StoryPage(): JSX.Element {
             <Prose paragraphs={problem.expectation} />
           </Chapter>
 
-          <Chapter station={stationById("questions")} title="The questions">
+          <Chapter section={sectionById("questions")}>
             <Prose paragraphs={[questions.intro]} />
-            <div className="reveal grid gap-10 md:grid-cols-2">
+            <div className="grid gap-10 md:grid-cols-2">
               <div>
                 <h3 className="font-semibold text-muted">Where I started</h3>
                 <ol className="mt-4 list-decimal space-y-3 pl-5 marker:text-muted">
@@ -335,7 +384,7 @@ export function StoryPage(): JSX.Element {
             <Prose paragraphs={[questions.changedIntro]} />
           </Chapter>
 
-          <Chapter station={stationById("findings")} title="What I found">
+          <Chapter section={sectionById("findings")}>
             <div className="space-y-6">
               <BagRow />
               <Prose
@@ -353,7 +402,7 @@ export function StoryPage(): JSX.Element {
             <Prose paragraphs={findings.planet} />
           </Chapter>
 
-          <Chapter station={stationById("sides")} title="Every side">
+          <Chapter section={sectionById("sides")}>
             <SidesRow />
             <Prose paragraphs={sides.beneficiaries} />
             <Labeled label="Limits">
@@ -362,16 +411,16 @@ export function StoryPage(): JSX.Element {
             <Prose paragraphs={sides.study} />
           </Chapter>
 
-          <Chapter station={stationById("changes")} title="What I'd change">
+          <Chapter section={sectionById("changes")}>
             <Prose paragraphs={changes.intro} />
             <ol className="divide-y divide-rule border-rule border-y">
               {changes.items.map((item, index) => (
                 <li
                   key={item.label}
-                  className="reveal grid gap-2 py-6 md:grid-cols-[12rem_1fr] md:gap-8"
+                  className="grid gap-2 py-6 md:grid-cols-[12rem_1fr] md:gap-8"
                 >
                   <h3 className="font-semibold text-ink text-xl tracking-tight">
-                    <span className="mr-2 text-line tabular-nums">
+                    <span className="mr-2 text-muted tabular-nums">
                       {index + 1}
                     </span>
                     {item.label}
@@ -385,7 +434,7 @@ export function StoryPage(): JSX.Element {
             </Labeled>
           </Chapter>
 
-          <Chapter station={stationById("finish")} title="Finish line">
+          <Chapter section={sectionById("finish")}>
             <Prose paragraphs={finish.conclusion} />
             <Prose paragraphs={finish.why} />
             <Labeled label="Critical thinking">
@@ -397,15 +446,15 @@ export function StoryPage(): JSX.Element {
             />
           </Chapter>
 
-          <Chapter station={stationById("sources")} title="Sources">
-            <ol className="reveal space-y-4 text-base">
+          <Chapter section={sectionById("sources")}>
+            <ol className="space-y-4 text-base">
               {references.map((reference) => (
                 <li key={reference} className="-indent-8 break-words pl-8">
                   {reference}
                 </li>
               ))}
             </ol>
-            <div className="reveal space-y-2 text-base text-muted">
+            <div className="space-y-2 text-base text-muted">
               <h3 className="font-semibold text-ink">Photos</h3>
               <p>{problem.figure.caption}</p>
               <p>{findings.figure.caption}</p>
@@ -413,6 +462,11 @@ export function StoryPage(): JSX.Element {
           </Chapter>
           <footer className="py-24 text-muted text-sm">{hero.byline}</footer>
         </main>
+        <aside aria-hidden="true" className="hidden md:block">
+          <div className="sticky top-24 h-[min(calc(100svh-8rem),40rem)]">
+            <DonationLine stops={JOURNEY} keys={JOURNEY_KEYS} />
+          </div>
+        </aside>
       </div>
     </div>
   );

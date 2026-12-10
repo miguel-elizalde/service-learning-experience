@@ -1,6 +1,5 @@
 export interface Figure {
   src: string;
-  alt: string;
   caption: string;
   width: number;
   height: number;
@@ -56,7 +55,6 @@ export const problem: Problem = {
   ],
   figure: {
     src: `${import.meta.env.BASE_URL}images/forester.webp`,
-    alt: "A green Subaru Forester parked in a lot, its back windows dark from the bags packed inside.",
     caption:
       "Figure 1. My Subaru Forester packed with donation bags. Photo by the author, 2026.",
     width: 900,
@@ -129,7 +127,6 @@ export const findings: Findings = {
   ],
   figure: {
     src: `${import.meta.env.BASE_URL}images/donations.webp`,
-    alt: "Black trash bags, a box of diapers, a car seat, and stuffed toys piled by a store window.",
     caption:
       "Figure 2. Donation bags, a car seat, and toys waiting for pickup at the store. Photo by the author, 2026.",
     width: 900,

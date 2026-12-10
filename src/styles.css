@@ -97,7 +97,8 @@ html {
   }
 
   @supports (animation-timeline: view()) {
-    .reveal {
+    .reveal,
+    .chapter-body > :first-child {
       animation: reveal linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 55%;

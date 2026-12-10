@@ -1,220 +1,223 @@
-import { type JSX, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type JSX, useEffect, useRef, useState } from "react";
 
-export interface Station {
-  readonly id: string;
+export interface JourneyStop {
   readonly label: string;
-  readonly slow: boolean;
-}
-
-interface Stop extends Station {
+  readonly detail: string;
   readonly y: number;
 }
 
-interface Geometry {
-  readonly width: number;
-  readonly height: number;
-  readonly stops: readonly Stop[];
+export interface ScrollKey {
+  readonly anchorId: string;
+  readonly y: number;
 }
 
-const ANCHOR = 0.62;
-const SAMPLES = 600;
-const COIL_PERIOD = 110;
-
-function buildLinePath(geometry: Geometry, amplitude: number): string {
-  const x = geometry.width / 2;
-  const parts = [`M ${x} 0`];
-  geometry.stops.forEach((stop, index) => {
-    const next = geometry.stops[index + 1];
-    parts.push(`L ${x} ${stop.y}`);
-    if (!stop.slow || next === undefined) {
-      return;
-    }
-    const start = stop.y + 40;
-    const end = next.y - 40;
-    const turns = Math.max(2, Math.floor((end - start) / COIL_PERIOD));
-    const step = (end - start) / turns;
-    parts.push(`L ${x} ${start}`);
-    Array.from({ length: turns }, (_, turn) => turn).forEach((turn) => {
-      const top = start + turn * step;
-      const side = turn % 2 === 0 ? amplitude : -amplitude;
-      parts.push(
-        `C ${x + side} ${top}, ${x + side} ${top + step}, ${x} ${top + step}`,
-      );
-    });
-  });
-  parts.push(`L ${x} ${geometry.height}`);
-  return parts.join(" ");
+interface Progress {
+  readonly drawn: number;
+  readonly total: number;
+  readonly stopLengths: readonly number[];
 }
 
-function measureGeometry(
-  container: HTMLElement,
-  track: HTMLElement,
-  stations: readonly Station[],
-): Geometry {
-  const top = container.getBoundingClientRect().top;
-  const stops = stations.flatMap((station) => {
-    const element = document.getElementById(`${station.id}-title`);
-    if (element === null) {
-      return [];
-    }
-    return [{ ...station, y: element.getBoundingClientRect().top - top + 24 }];
+interface Sample {
+  readonly length: number;
+  readonly y: number;
+}
+
+const WIDTH = 240;
+const HEIGHT = 640;
+const X = 40;
+const COIL_TOP = 300;
+const COIL_BOTTOM = 420;
+const COIL_TURNS = 4;
+const COIL_AMPLITUDE = 30;
+const ANCHOR = 0.6;
+const SAMPLES = 400;
+
+function buildRoutePath(): string {
+  const step = (COIL_BOTTOM - COIL_TOP) / COIL_TURNS;
+  const coil = Array.from({ length: COIL_TURNS }, (_, turn) => {
+    const top = COIL_TOP + turn * step;
+    const side = turn % 2 === 0 ? COIL_AMPLITUDE : -COIL_AMPLITUDE;
+    return `C ${X + side} ${top}, ${X + side} ${top + step}, ${X} ${top + step}`;
   });
-  return {
-    width: track.clientWidth,
-    height: container.scrollHeight,
-    stops,
-  };
+  return [`M ${X} 0`, `L ${X} ${COIL_TOP}`, ...coil, `L ${X} ${HEIGHT}`].join(
+    " ",
+  );
+}
+
+function lengthAtY(samples: readonly Sample[], y: number): number {
+  return samples.find((sample) => sample.y >= y)?.length ?? 0;
+}
+
+function documentTop(id: string): number | undefined {
+  const element = document.getElementById(id);
+  return element === null
+    ? undefined
+    : element.getBoundingClientRect().top + window.scrollY;
 }
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function attachLineProgress(
+function drawnLengthForScroll(
+  keys: readonly ScrollKey[],
+  samples: readonly Sample[],
+  total: number,
+): number {
+  const position = window.scrollY + window.innerHeight * ANCHOR;
+  const anchored = keys.flatMap((key) => {
+    const top = documentTop(key.anchorId);
+    return top === undefined
+      ? []
+      : [{ top, length: lengthAtY(samples, key.y) }];
+  });
+  const points = [
+    ...anchored,
+    { top: document.documentElement.scrollHeight, length: total },
+  ];
+  const nextIndex = points.findIndex((point) => point.top > position);
+  const next = points[nextIndex];
+  const previous = points[nextIndex - 1];
+  if (nextIndex === -1) {
+    return total;
+  }
+  if (next === undefined || previous === undefined) {
+    return points[0]?.length ?? 0;
+  }
+  const fraction = (position - previous.top) / (next.top - previous.top);
+  return previous.length + fraction * (next.length - previous.length);
+}
+
+function attachRouteProgress(
   path: SVGPathElement,
-  container: HTMLElement,
-  geometry: Geometry,
-  onActive: (index: number) => void,
+  stops: readonly JourneyStop[],
+  keys: readonly ScrollKey[],
+  onProgress: (progress: Progress) => void,
 ): () => void {
   const total = path.getTotalLength();
   const samples = Array.from({ length: SAMPLES + 1 }, (_, index) => {
     const length = (total * index) / SAMPLES;
     return { length, y: path.getPointAtLength(length).y };
   });
+  const stopLengths = stops.map((stop) => lengthAtY(samples, stop.y));
   let frame = 0;
   function drawToScrollPosition(): void {
     frame = 0;
-    const anchor =
-      window.innerHeight * ANCHOR - container.getBoundingClientRect().top;
-    const reached = samples.findLast((sample) => sample.y <= anchor);
-    const drawn = prefersReducedMotion() ? total : (reached?.length ?? 0);
-    path.style.strokeDashoffset = String(total - drawn);
-    const active = geometry.stops.findLastIndex((stop) => stop.y <= anchor);
-    onActive(Math.max(0, active));
+    const drawn = prefersReducedMotion()
+      ? total
+      : drawnLengthForScroll(keys, samples, total);
+    onProgress({ drawn, total, stopLengths });
   }
   function scheduleDraw(): void {
     if (frame === 0) {
       frame = requestAnimationFrame(drawToScrollPosition);
     }
   }
-  path.style.strokeDasharray = String(total);
   drawToScrollPosition();
   window.addEventListener("scroll", scheduleDraw, { passive: true });
+  window.addEventListener("resize", scheduleDraw);
   return () => {
     window.removeEventListener("scroll", scheduleDraw);
+    window.removeEventListener("resize", scheduleDraw);
     cancelAnimationFrame(frame);
   };
 }
 
-function observeGeometry(
-  container: HTMLElement,
-  track: HTMLElement,
-  stations: readonly Station[],
-  onGeometry: (geometry: Geometry) => void,
-): () => void {
-  function remeasure(): void {
-    onGeometry(measureGeometry(container, track, stations));
-  }
-  const observer = new ResizeObserver(remeasure);
-  observer.observe(container);
-  document.fonts.addEventListener("loadingdone", remeasure);
-  window.addEventListener("load", remeasure);
-  return () => {
-    observer.disconnect();
-    window.removeEventListener("load", remeasure);
-    document.fonts.removeEventListener("loadingdone", remeasure);
-  };
-}
-
 export function DonationLine({
-  container,
-  stations,
-  active,
-  onActive,
+  stops,
+  keys,
 }: {
-  readonly container: HTMLElement | null;
-  readonly stations: readonly Station[];
-  readonly active: number;
-  readonly onActive: (index: number) => void;
+  readonly stops: readonly JourneyStop[];
+  readonly keys: readonly ScrollKey[];
 }): JSX.Element {
-  const trackRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
-  const [geometry, setGeometry] = useState<Geometry | null>(null);
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const [introDone, setIntroDone] = useState(false);
+  const d = buildRoutePath();
 
-  useLayoutEffect(() => {
-    const track = trackRef.current;
-    return container === null || track === null
-      ? undefined
-      : observeGeometry(container, track, stations, setGeometry);
-  }, [container, stations]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setIntroDone(true);
+    }, 1600);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     const path = pathRef.current;
-    return path === null || container === null || geometry === null
+    return path === null
       ? undefined
-      : attachLineProgress(path, container, geometry, onActive);
-  }, [container, geometry, onActive]);
+      : attachRouteProgress(path, stops, keys, setProgress);
+  }, [stops, keys]);
 
-  const narrow = geometry !== null && geometry.width < 80;
-  const d = geometry === null ? "" : buildLinePath(geometry, narrow ? 9 : 56);
+  const total = progress?.total ?? 1;
+  const drawn = progress?.drawn ?? 0;
 
   return (
-    <div
-      ref={trackRef}
+    <svg
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      fill="none"
       aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 left-0 w-7 md:right-0 md:left-auto md:w-56"
+      className="h-full w-full overflow-visible"
     >
-      {geometry === null ? null : (
-        <svg
-          width={geometry.width}
-          height={geometry.height}
-          viewBox={`0 0 ${geometry.width} ${geometry.height}`}
-          fill="none"
-          className="overflow-visible"
-        >
-          <path
-            d={d}
-            className="stroke-rule"
-            strokeWidth={narrow ? 2 : 3}
-            strokeLinecap="round"
-            strokeDasharray="1 10"
-          />
-          <path
-            ref={pathRef}
-            d={d}
-            className="stroke-line"
-            strokeWidth={narrow ? 3 : 5}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          {geometry.stops.map((stop, index) => (
-            <g key={stop.id}>
-              <circle
-                cx={geometry.width / 2}
-                cy={stop.y}
-                r={stop.slow ? 11 : 8}
-                strokeWidth={narrow ? 3 : 4}
-                className={
-                  index <= active
-                    ? "fill-line stroke-line transition-colors duration-500"
-                    : "fill-ground stroke-rule transition-colors duration-500"
-                }
-              />
-              <text
-                x={geometry.width / 2 + 22}
-                y={stop.y + 5}
-                className={
-                  index <= active
-                    ? "hidden fill-ink font-semibold text-[15px] md:block"
-                    : "hidden fill-muted font-medium text-[15px] md:block"
-                }
-              >
-                {stop.label}
-              </text>
-            </g>
-          ))}
-        </svg>
-      )}
-    </div>
+      <path
+        d={d}
+        className="stroke-rule"
+        strokeWidth={3}
+        strokeLinecap="round"
+        strokeDasharray="1 10"
+      />
+      <path
+        ref={pathRef}
+        d={d}
+        className={
+          progress === null
+            ? "stroke-line"
+            : "stroke-line motion-safe:transition-[stroke-dashoffset] motion-safe:ease-out" +
+              (introDone
+                ? " motion-safe:duration-150"
+                : " motion-safe:duration-[1400ms]")
+        }
+        strokeWidth={5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        style={{ strokeDasharray: total, strokeDashoffset: total - drawn }}
+      />
+      {stops.map((stop, index) => {
+        const reached = drawn >= (progress?.stopLengths[index] ?? total) - 1;
+        const slow = stop.y >= COIL_TOP - 40 && stop.y <= COIL_BOTTOM;
+        const labelX = X + (slow ? 56 : 30);
+        return (
+          <g key={stop.label}>
+            <circle
+              cx={X}
+              cy={stop.y}
+              r={slow ? 13 : 9}
+              strokeWidth={5}
+              className={
+                reached
+                  ? "fill-line stroke-line transition-colors duration-500"
+                  : "fill-ground stroke-rule transition-colors duration-500"
+              }
+            />
+            <text
+              x={labelX}
+              y={stop.y - 2}
+              className={
+                reached
+                  ? "fill-ink font-semibold text-[17px]"
+                  : "fill-muted font-semibold text-[17px]"
+              }
+            >
+              {stop.label}
+            </text>
+            <text x={labelX} y={stop.y + 18} className="fill-muted text-[14px]">
+              {stop.detail}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
   );
 }
