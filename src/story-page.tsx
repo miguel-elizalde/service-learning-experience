@@ -57,11 +57,13 @@ const JOURNEY: readonly JourneyStop[] = [
 ];
 
 const JOURNEY_KEYS: readonly ScrollKey[] = [
-  { anchorId: "start", at: { vertical: 290, horizontal: 165 } },
-  { anchorId: "findings-title", at: { vertical: 300, horizontal: 175 } },
+  { anchorId: "start", at: { vertical: 40, horizontal: 6 } },
+  { anchorId: "problem-title", at: { vertical: 40, horizontal: 6 } },
+  { anchorId: "questions-title", at: { vertical: 165, horizontal: 92 } },
+  { anchorId: "findings-title", at: { vertical: 290, horizontal: 165 } },
   { anchorId: "hours", at: { vertical: 420, horizontal: 235 } },
   { anchorId: "sides-title", at: { vertical: 505, horizontal: 270 } },
-  { anchorId: "finish-title", at: { vertical: 610, horizontal: 354 } },
+  { anchorId: "cta-end", at: { vertical: 610, horizontal: 354 } },
 ];
 
 const SIDES = ["Stores", "GOTH", "Families", "Volunteers", "Me"] as const;
@@ -467,6 +469,7 @@ export function StoryPage(): JSX.Element {
               paragraphs={finish.callToAction}
               className="font-medium text-ink text-xl leading-relaxed md:text-2xl"
             />
+            <span id="cta-end" aria-hidden="true" className="block" />
           </Chapter>
 
           <Chapter section={sectionById("sources")}>
