@@ -264,8 +264,8 @@ export function DonationLine({
               strokeWidth={vertical ? 5 : 3}
               className={
                 reached
-                  ? "fill-line stroke-line transition-colors duration-500"
-                  : "fill-ground stroke-rule transition-colors duration-500"
+                  ? "fill-line stroke-line motion-safe:transition-colors motion-safe:duration-500"
+                  : "fill-ground stroke-rule motion-safe:transition-colors motion-safe:duration-500"
               }
             />
             {vertical ? (
