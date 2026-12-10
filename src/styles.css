@@ -1,18 +1,29 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "Geist";
+  font-family: "Schibsted Grotesk";
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url("/fonts/geist-latin.woff2") format("woff2");
+  src: url("/fonts/schibsted-grotesk-latin.woff2") format("woff2");
 }
 
 @theme {
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
   --color-ground: #f4f6f8;
   --color-ink: #111418;
   --color-muted: #4b5563;
   --color-rule: #cbd5e1;
   --color-line: #0f766e;
+}
+
+html {
+  background: var(--color-ground);
+  scrollbar-color: var(--color-rule) transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-line);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
