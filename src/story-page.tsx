@@ -23,6 +23,8 @@ interface Section {
   readonly label: string;
 }
 
+type Pace = "open" | "steady" | "slow" | "tight" | "back";
+
 const SECTIONS: readonly Section[] = [
   { id: "start", label: "Start" },
   { id: "problem", label: "The problem" },
@@ -30,7 +32,7 @@ const SECTIONS: readonly Section[] = [
   { id: "findings", label: "What I found" },
   { id: "sides", label: "Every side" },
   { id: "changes", label: "What I'd change" },
-  { id: "finish", label: "Finish line" },
+  { id: "finish", label: "Before you donate" },
   { id: "sources", label: "Sources" },
 ];
 
@@ -68,7 +70,35 @@ const JOURNEY_KEYS: readonly ScrollKey[] = [
   { anchorId: "cta-end", at: { vertical: 610, horizontal: 354 } },
 ];
 
-const SIDES = ["Stores", "GOTH", "Families", "Volunteers", "Me"] as const;
+const PACE_CLASSES: Readonly<
+  Record<Pace, { section: string; title: string; body: string }>
+> = {
+  open: {
+    section: "pt-16 pb-8 md:pt-24",
+    title: "text-4xl md:text-6xl",
+    body: "mt-10 space-y-12",
+  },
+  steady: {
+    section: "pt-28 pb-8 md:pt-40",
+    title: "text-4xl md:text-6xl",
+    body: "mt-10 space-y-12",
+  },
+  slow: {
+    section: "pt-36 pb-24 md:pt-56 md:pb-36",
+    title: "text-4xl md:text-6xl",
+    body: "mt-12 space-y-16 md:space-y-24",
+  },
+  tight: {
+    section: "pt-20 pb-4 md:pt-28",
+    title: "text-3xl md:text-5xl",
+    body: "mt-8 space-y-10",
+  },
+  back: {
+    section: "mt-32 border-rule border-t pt-10 pb-8 text-base md:mt-48",
+    title: "text-2xl",
+    body: "mt-6 space-y-8",
+  },
+};
 
 const ANCHOR = 0.6;
 
@@ -116,33 +146,61 @@ function Prose({
   );
 }
 
+function EmphasizedProse({
+  paragraphs,
+  phrase,
+}: {
+  readonly paragraphs: readonly string[];
+  readonly phrase: string;
+}): JSX.Element {
+  return (
+    <div className="space-y-5">
+      {paragraphs.map((paragraph) => {
+        const [before, ...rest] = paragraph.split(phrase);
+        return rest.length === 0 ? (
+          <p key={paragraph}>{paragraph}</p>
+        ) : (
+          <p key={paragraph}>
+            {before}
+            <strong className="font-semibold text-ink">{phrase}</strong>
+            {rest.join(phrase)}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
 function Chapter({
   section,
+  pace,
   children,
 }: {
   readonly section: Section;
+  readonly pace: Pace;
   readonly children: ReactNode;
 }): JSX.Element {
+  const classes = PACE_CLASSES[pace];
   return (
     <section
       id={section.id}
       aria-labelledby={`${section.id}-title`}
-      className="scroll-mt-24 pt-28 pb-8 md:pt-40"
+      className={`scroll-mt-24 ${classes.section}`}
     >
       <h2
         id={`${section.id}-title`}
-        className="reveal text-balance font-bold text-4xl text-ink tracking-[-0.035em] md:text-6xl"
+        className={`text-balance font-bold text-ink tracking-[-0.035em] ${classes.title}`}
       >
         {section.label}
       </h2>
-      <div className="chapter-body mt-10 space-y-12">{children}</div>
+      <div className={classes.body}>{children}</div>
     </section>
   );
 }
 
 function Photo({ figure }: { readonly figure: Figure }): JSX.Element {
   return (
-    <figure className="reveal-photo max-w-md">
+    <figure className="max-w-lg">
       <img
         src={figure.src}
         alt={figure.caption}
@@ -150,11 +208,11 @@ function Photo({ figure }: { readonly figure: Figure }): JSX.Element {
         height={figure.height}
         loading="lazy"
         decoding="async"
-        className="aspect-[3/4] w-full rounded-3xl object-cover shadow-[0_24px_48px_-24px_rgb(17_20_24/0.35)]"
+        className="aspect-[3/4] w-full rounded-[4px] object-cover ring-1 ring-rule"
       />
       <figcaption
         aria-hidden="true"
-        className="mt-4 text-muted text-sm leading-relaxed"
+        className="mt-3 text-muted text-sm leading-relaxed"
       >
         {figure.caption}
       </figcaption>
@@ -186,7 +244,7 @@ function FlowDiagram({
             <span
               className={
                 slow
-                  ? "font-semibold text-line text-lg"
+                  ? "font-semibold text-lg text-line"
                   : "font-medium text-ink text-lg"
               }
             >
@@ -203,13 +261,14 @@ function BagIcon({ usable }: { readonly usable: boolean }): JSX.Element {
   return (
     <svg viewBox="0 0 40 52" className="bag h-auto w-full" aria-hidden="true">
       <path
-        d="M14 4c2 3 4 5 6 5s4-2 6-5M17 9h6l2 6c8 3 12 10 12 19 0 10-7 15-17 15S3 44 3 34c0-9 4-16 12-19z"
+        d="M17 13 C9 16 4 25 4 35 C4 45 10 50 19 50 C29 50 36 46 36 37 C36 26 31 16 23 13 Z M17 13 L19 8 L21 8 L23 13 M19 8 L14 3 M21 8 L27 4"
         className={
           usable
             ? "fill-ink stroke-ink"
             : "fill-none stroke-muted [stroke-dasharray:3_4]"
         }
         strokeWidth="2.5"
+        strokeLinecap="round"
         strokeLinejoin="round"
       />
     </svg>
@@ -225,7 +284,7 @@ function BagRow(): JSX.Element {
     <div
       role="img"
       aria-label={`${findings.bags.total} bags, about ${findings.bags.usable} usable`}
-      className="bag-row grid max-w-[38rem] grid-cols-[repeat(13,minmax(0,1fr))] gap-1.5 md:gap-3"
+      className="bag-row grid max-w-[44rem] grid-cols-[repeat(13,minmax(0,1fr))] gap-1.5 md:gap-3"
     >
       {bags.map((usable, index) => (
         <BagIcon key={`bag-${index + 1}`} usable={usable} />
@@ -263,16 +322,45 @@ function HoursChart(): JSX.Element {
   );
 }
 
-function SidesRow(): JSX.Element {
+function QuestionLabel({
+  number,
+  question,
+}: {
+  readonly number: number;
+  readonly question: string;
+}): JSX.Element {
   return (
-    <ul className="flex flex-wrap gap-x-8 gap-y-3 border-rule border-y py-5">
-      {SIDES.map((side) => (
-        <li key={side} className="flex items-center gap-2 font-medium text-lg">
-          <span className="size-2.5 rounded-full border-2 border-ink" />
-          {side}
+    <p className="text-muted text-sm">
+      <span className="mr-2 font-semibold text-ink tabular-nums">
+        Question {number}
+      </span>
+      {question}
+    </p>
+  );
+}
+
+function NumberedList({
+  items,
+  tone,
+}: {
+  readonly items: readonly string[];
+  readonly tone: "muted" | "line";
+}): JSX.Element {
+  return (
+    <ol className="mt-4 space-y-3">
+      {items.map((item, index) => (
+        <li key={item} className="grid grid-cols-[1.5rem_1fr] gap-2">
+          <span
+            className={`font-semibold tabular-nums ${tone === "line" ? "text-line" : "text-muted"}`}
+          >
+            {index + 1}
+          </span>
+          <span className={tone === "line" ? "font-medium text-ink" : ""}>
+            {item}
+          </span>
         </li>
       ))}
-    </ul>
+    </ol>
   );
 }
 
@@ -285,10 +373,7 @@ function Labeled({
 }): JSX.Element {
   return (
     <div className="grid gap-3 border-rule border-t pt-6 md:grid-cols-[10rem_1fr] md:gap-8">
-      <h3 className="flex items-start gap-2 font-semibold text-ink">
-        <span className="mt-1.5 size-3 shrink-0 rounded-full border-[3px] border-ink" />
-        {label}
-      </h3>
+      <h3 className="font-semibold text-ink">{label}</h3>
       {children}
     </div>
   );
@@ -380,6 +465,7 @@ function sectionById(id: string): Section {
 export function StoryPage(): JSX.Element {
   const active = useActiveSection(SECTIONS);
   const [first, second, third] = hero.lines;
+  const [, secondQuestion, thirdQuestion] = questions.starting;
 
   return (
     <div className="min-h-dvh bg-ground font-sans text-ink selection:bg-line selection:text-white">
@@ -395,7 +481,7 @@ export function StoryPage(): JSX.Element {
           <section
             id="start"
             aria-labelledby="start-title"
-            className="flex min-h-[min(calc(100svh-3.5rem),56rem)] flex-col justify-center py-20"
+            className="pt-16 md:pt-28"
           >
             <h1
               id="start-title"
@@ -413,40 +499,33 @@ export function StoryPage(): JSX.Element {
             </p>
           </section>
 
-          <Chapter section={sectionById("problem")}>
-            <Prose paragraphs={problem.story} />
+          <Chapter section={sectionById("problem")} pace="open">
+            <Prose
+              paragraphs={problem.story}
+              className="text-ink text-xl leading-relaxed md:text-2xl"
+            />
             <Photo figure={problem.figure} />
             <Prose paragraphs={problem.goth} />
             <FlowDiagram steps={problem.flow} />
             <Prose paragraphs={problem.expectation} />
           </Chapter>
 
-          <Chapter section={sectionById("questions")}>
-            <Prose paragraphs={[questions.intro]} />
+          <Chapter section={sectionById("questions")} pace="steady">
             <div className="grid gap-10 md:grid-cols-2">
               <div>
-                <h3 className="font-semibold text-muted">Where I started</h3>
-                <ol className="mt-4 list-decimal space-y-3 pl-5 marker:text-muted">
-                  {questions.starting.map((question) => (
-                    <li key={question}>{question}</li>
-                  ))}
-                </ol>
+                <h3 className="font-semibold text-muted">{questions.intro}</h3>
+                <NumberedList items={questions.starting} tone="muted" />
               </div>
               <div>
-                <h3 className="font-semibold text-line">Where I ended up</h3>
-                <ol className="mt-4 list-decimal space-y-3 pl-5 marker:text-line">
-                  {questions.changed.map((question) => (
-                    <li key={question} className="font-medium text-ink">
-                      {question}
-                    </li>
-                  ))}
-                </ol>
+                <h3 className="font-semibold text-line">
+                  {questions.changedIntro}
+                </h3>
+                <NumberedList items={questions.changed} tone="line" />
               </div>
             </div>
-            <Prose paragraphs={[questions.changedIntro]} />
           </Chapter>
 
-          <Chapter section={sectionById("findings")}>
+          <Chapter section={sectionById("findings")} pace="slow">
             <div className="space-y-6">
               <BagRow />
               <Prose
@@ -454,18 +533,21 @@ export function StoryPage(): JSX.Element {
                 className="font-medium text-ink text-xl md:text-2xl"
               />
             </div>
-            <Prose paragraphs={findings.interview} />
+            <div className="space-y-4">
+              <QuestionLabel number={2} question={secondQuestion} />
+              <Prose paragraphs={findings.interview} />
+            </div>
             <Prose paragraphs={findings.research} />
             <Photo figure={findings.figure} />
             <div className="space-y-6">
+              <QuestionLabel number={3} question={thirdQuestion} />
               <HoursChart />
               <Prose paragraphs={findings.hoursText} />
             </div>
             <Prose paragraphs={findings.planet} />
           </Chapter>
 
-          <Chapter section={sectionById("sides")}>
-            <SidesRow />
+          <Chapter section={sectionById("sides")} pace="tight">
             <Prose paragraphs={sides.beneficiaries} />
             <Labeled label="Limits">
               <Prose paragraphs={sides.limits} />
@@ -473,7 +555,7 @@ export function StoryPage(): JSX.Element {
             <Prose paragraphs={sides.study} />
           </Chapter>
 
-          <Chapter section={sectionById("changes")}>
+          <Chapter section={sectionById("changes")} pace="tight">
             <Prose paragraphs={changes.intro} />
             <ol className="divide-y divide-rule border-rule border-y">
               {changes.items.map((item, index) => (
@@ -492,24 +574,29 @@ export function StoryPage(): JSX.Element {
               ))}
             </ol>
             <Labeled label="My rating">
-              <Prose paragraphs={changes.rating} />
+              <EmphasizedProse
+                paragraphs={changes.rating}
+                phrase="Meets Expectations"
+              />
             </Labeled>
           </Chapter>
 
-          <Chapter section={sectionById("finish")}>
+          <Chapter section={sectionById("finish")} pace="steady">
             <Prose paragraphs={finish.conclusion} />
             <Prose paragraphs={finish.why} />
             <Labeled label="Critical thinking">
               <Prose paragraphs={finish.criticalThinking} />
             </Labeled>
-            <Prose
-              paragraphs={finish.callToAction}
-              className="font-medium text-ink text-xl leading-relaxed md:text-2xl"
-            />
-            <span id="cta-end" aria-hidden="true" className="block" />
+            <div className="pt-8 md:pt-16">
+              <Prose
+                paragraphs={finish.callToAction}
+                className="font-medium text-2xl text-ink leading-snug tracking-[-0.015em] md:text-[2.25rem]"
+              />
+              <span id="cta-end" aria-hidden="true" className="block" />
+            </div>
           </Chapter>
 
-          <Chapter section={sectionById("sources")}>
+          <Chapter section={sectionById("sources")} pace="back">
             <ol className="space-y-4 text-base">
               {references.map((reference) => (
                 <li
@@ -520,13 +607,18 @@ export function StoryPage(): JSX.Element {
                 </li>
               ))}
             </ol>
-            <div className="space-y-2 text-base text-muted">
-              <h3 className="font-semibold text-ink">Photos</h3>
+            <div className="space-y-2 text-muted text-sm">
+              <h3 className="font-semibold text-base text-ink">Photos</h3>
               <p>{problem.figure.caption}</p>
               <p>{findings.figure.caption}</p>
             </div>
           </Chapter>
-          <footer className="py-24 text-muted text-sm">{hero.byline}</footer>
+          <footer className="flex flex-wrap items-center justify-between gap-4 border-rule border-t py-10 text-muted text-sm">
+            <a href="#start" className="font-semibold text-ink hover:underline">
+              {hero.title}
+            </a>
+            <span>{hero.byline}</span>
+          </footer>
         </main>
         <aside aria-hidden="true" className="hidden md:block">
           <div className="sticky top-24 h-[min(calc(100svh-8rem),40rem)]">

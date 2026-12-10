@@ -22,26 +22,16 @@ html {
   scrollbar-color: var(--color-rule) transparent;
 }
 
+p,
+li,
+figcaption {
+  text-wrap: pretty;
+}
+
 :focus-visible {
   outline: 3px solid var(--color-line);
   outline-offset: 3px;
   border-radius: 6px;
-}
-
-@keyframes reveal {
-  from {
-    opacity: 0;
-    translate: 0 2rem;
-    filter: blur(6px);
-  }
-}
-
-@keyframes photo-in {
-  from {
-    opacity: 0.2;
-    clip-path: inset(18% 10% 18% 10% round 1.5rem);
-    scale: 0.96;
-  }
 }
 
 @keyframes grow {
@@ -97,19 +87,6 @@ html {
   }
 
   @supports (animation-timeline: view()) {
-    .reveal,
-    .chapter-body > :first-child {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 55%;
-    }
-
-    .reveal-photo {
-      animation: photo-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 40%;
-    }
-
     .hours-bar {
       animation: grow linear both;
       animation-timeline: view();
