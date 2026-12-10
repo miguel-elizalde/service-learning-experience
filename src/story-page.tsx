@@ -389,9 +389,11 @@ function QuestionLabel({
 function NumberedList({
   items,
   tone,
+  start,
 }: {
   readonly items: readonly string[];
   readonly tone: "muted" | "line";
+  readonly start: number;
 }): JSX.Element {
   return (
     <ol className="mt-4 space-y-3">
@@ -400,7 +402,7 @@ function NumberedList({
           <span
             className={`font-semibold tabular-nums ${tone === "line" ? "text-line" : "text-muted"}`}
           >
-            {index + 1}
+            {start + index}
           </span>
           <span className={tone === "line" ? "font-medium text-ink" : ""}>
             {item}
@@ -591,6 +593,7 @@ export function StoryPage(): JSX.Element {
   const active = useActiveSection(SECTIONS);
   const [first, second, third] = hero.lines;
   const [firstQuestion, secondQuestion, thirdQuestion] = questions.starting;
+  const [fourthQuestion, fifthQuestion] = questions.changed;
 
   return (
     <div className="min-h-dvh bg-ground font-sans text-ink selection:bg-line selection:text-white">
@@ -641,13 +644,17 @@ export function StoryPage(): JSX.Element {
                 <h3 className="text-balance font-semibold text-muted">
                   {questions.intro}
                 </h3>
-                <NumberedList items={questions.starting} tone="muted" />
+                <NumberedList
+                  items={questions.starting}
+                  tone="muted"
+                  start={1}
+                />
               </div>
               <div>
                 <h3 className="text-balance font-semibold text-line">
                   {questions.changedIntro}
                 </h3>
-                <NumberedList items={questions.changed} tone="line" />
+                <NumberedList items={questions.changed} tone="line" start={4} />
               </div>
             </div>
           </Chapter>
@@ -680,14 +687,20 @@ export function StoryPage(): JSX.Element {
               paragraphs={sides.beneficiaries}
               className="font-medium text-ink text-xl md:text-2xl"
             />
-            <Labeled label="Limits">
-              <Prose paragraphs={sides.limits} />
-            </Labeled>
+            <div className="space-y-4">
+              <QuestionLabel number={4} question={fourthQuestion} />
+              <Labeled label="Limits">
+                <Prose paragraphs={sides.limits} />
+              </Labeled>
+            </div>
             <Prose paragraphs={sides.study} />
           </Chapter>
 
           <Chapter section={sectionById("changes")} pace="tight">
-            <Prose paragraphs={changes.intro} />
+            <Labeled label="Coordinator's advice">
+              <Prose paragraphs={changes.intro} />
+            </Labeled>
+            <QuestionLabel number={5} question={fifthQuestion} />
             <ol className="divide-y divide-rule border-rule border-t">
               {changes.items.map((item, index) => (
                 <li
@@ -716,7 +729,9 @@ export function StoryPage(): JSX.Element {
           </Chapter>
 
           <Chapter section={sectionById("finish")} pace="steady">
-            <Prose paragraphs={finish.conclusion} />
+            <Labeled label="Conclusion">
+              <Prose paragraphs={finish.conclusion} />
+            </Labeled>
             <Prose paragraphs={finish.why} />
             <Labeled label="Critical thinking">
               <Prose paragraphs={finish.criticalThinking} />
