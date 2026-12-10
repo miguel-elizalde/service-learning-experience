@@ -31,7 +31,6 @@ figcaption {
 :focus-visible {
   outline: 3px solid var(--color-line);
   outline-offset: 3px;
-  border-radius: 6px;
 }
 
 @keyframes grow {
@@ -87,14 +86,14 @@ figcaption {
   }
 
   @supports (animation-timeline: view()) {
-    .hours-bar {
-      animation: grow linear both;
-      animation-timeline: view();
-      animation-range: entry 20% cover 45%;
+    #hours {
+      view-timeline-name: --hours;
     }
 
-    .hours-bar.bg-line {
-      animation-range: entry 20% cover 65%;
+    .hours-bar {
+      animation: grow linear both;
+      animation-timeline: --hours;
+      animation-range: entry 20% cover 35%;
     }
 
     .bag-row .bag {

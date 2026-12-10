@@ -278,7 +278,7 @@ export function DonationLine({
                 {stop.label}
               </text>
             ) : null}
-            {vertical ? (
+            {vertical && stop.detail !== "" ? (
               <text x={labelX} y={cy + 18} className="fill-muted text-[14px]">
                 {stop.detail}
               </text>
@@ -292,8 +292,11 @@ export function DonationLine({
   if (vertical) {
     return svg;
   }
+  const currentIndex = stops.findLastIndex(
+    (_, index) => drawn >= (progress?.stopLengths[index] ?? total) - 1,
+  );
   return (
-    <div className="flex h-full w-full max-w-[22.5rem] flex-col justify-center">
+    <div className="flex h-full w-full max-w-[22.5rem] flex-col justify-center md:max-w-[30rem]">
       <div className="aspect-[360/28] w-full">{svg}</div>
       <div className="relative h-5 w-full">
         {stops.map((stop, index) => {
@@ -309,7 +312,7 @@ export function DonationLine({
           return (
             <span
               key={stop.label}
-              className={`absolute top-0 font-semibold text-xs ${shift} ${reached ? "text-ink" : "text-muted"}`}
+              className={`absolute top-0 font-semibold text-xs ${shift} ${reached ? "text-ink" : "text-muted"} ${index === currentIndex || stop.label === "Sort" ? "" : "max-[380px]:hidden"}`}
               style={{ left: `${position}%` }}
             >
               {stop.label}
