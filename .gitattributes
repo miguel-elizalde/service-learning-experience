@@ -1,0 +1,5 @@
+* text=auto eol=lf
+
+.claude/skills/impeccable/** linguist-vendored
+.claude/agents/impeccable-*.md linguist-vendored
+*.cmd text eol=crlf
