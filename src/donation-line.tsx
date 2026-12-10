@@ -278,7 +278,7 @@ export function DonationLine({
                 {stop.label}
               </text>
             ) : null}
-            {vertical ? (
+            {vertical && stop.detail !== "" ? (
               <text x={labelX} y={cy + 18} className="fill-muted text-[14px]">
                 {stop.detail}
               </text>

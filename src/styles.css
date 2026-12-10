@@ -31,7 +31,6 @@ figcaption {
 :focus-visible {
   outline: 3px solid var(--color-line);
   outline-offset: 3px;
-  border-radius: 6px;
 }
 
 @keyframes grow {

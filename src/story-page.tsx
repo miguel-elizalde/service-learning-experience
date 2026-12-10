@@ -32,12 +32,12 @@ const SECTIONS: readonly Section[] = [
   { id: "findings", label: "What I found" },
   { id: "sides", label: "Every side" },
   { id: "changes", label: "What I'd change" },
-  { id: "finish", label: "Before you donate" },
+  { id: "finish", label: "Finish line" },
   { id: "sources", label: "Sources" },
 ];
 
 const JOURNEY: readonly JourneyStop[] = [
-  { label: "Stores", detail: "Donations", at: { vertical: 40, horizontal: 6 } },
+  { label: "Stores", detail: "", at: { vertical: 40, horizontal: 6 } },
   {
     label: "Pickup",
     detail: "2h loading",
@@ -55,7 +55,7 @@ const JOURNEY: readonly JourneyStop[] = [
   },
   {
     label: "Families",
-    detail: "Family event",
+    detail: "",
     at: { vertical: 610, horizontal: 354 },
   },
 ];
@@ -140,10 +140,14 @@ function Prose({
   return (
     <div className={`space-y-5 ${className}`}>
       {paragraphs.map((paragraph) => (
-        <p key={paragraph}>{paragraph}</p>
+        <p key={paragraph}>{keepNumbersWithUnits(paragraph)}</p>
       ))}
     </div>
   );
+}
+
+function keepNumbersWithUnits(text: string): string {
+  return text.replaceAll(/(\d) (million|hours|tons)/gu, "$1\u00a0$2");
 }
 
 function EmphasizedProse({
@@ -357,10 +361,19 @@ function HoursChart(): JSX.Element {
                   ? "hours-bar h-4 rounded-full bg-line [mask-image:linear-gradient(90deg,#000_85%,transparent)]"
                   : "hours-bar h-4 rounded-full bg-ink"
               }
+              aria-hidden="true"
               style={{ width: `${(entry.hours / longest) * 80}%` }}
             />
-            <span className="font-semibold text-ink tabular-nums">
+            <span
+              aria-hidden="true"
+              className="font-semibold text-ink tabular-nums"
+            >
               {entry.atLeast ? `${entry.hours}h+` : `${entry.hours}h`}
+            </span>
+            <span className="sr-only">
+              {entry.atLeast
+                ? `more than ${entry.hours} hours`
+                : `about ${entry.hours} hours`}
             </span>
           </dd>
         </div>
@@ -378,7 +391,7 @@ function QuestionLabel({
 }): JSX.Element {
   return (
     <h3 className="text-balance font-normal text-muted text-sm">
-      <span className="mr-2 font-semibold text-ink tabular-nums">
+      <span className="block font-semibold text-ink tabular-nums sm:mr-2 sm:inline">
         Question {number}
       </span>{" "}
       {question}
@@ -465,7 +478,14 @@ function SectionMenu({ active }: { readonly active: number }): JSX.Element {
   return (
     <details ref={menuRef} className="group relative shrink-0 lg:hidden">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 whitespace-nowrap rounded-full border border-rule px-4 text-ink text-sm transition-colors hover:border-ink [&::-webkit-details-marker]:hidden">
-        {active === 0 || current === undefined ? "Sections" : current.label}
+        {active === 0 || current === undefined ? (
+          "Sections"
+        ) : (
+          <>
+            <span className="sr-only">Sections: </span>
+            {current.label}
+          </>
+        )}
         <svg
           viewBox="0 0 12 12"
           aria-hidden="true"
@@ -521,7 +541,7 @@ function ProgressHeader({ active }: { readonly active: number }): JSX.Element {
                 <a
                   href={`#${section.id}`}
                   aria-current={index + 1 === active ? "step" : undefined}
-                  className="text-muted transition-colors hover:text-ink aria-[current=step]:font-semibold aria-[current=step]:text-ink"
+                  className="text-muted underline-offset-[6px] transition-colors hover:text-ink aria-[current=step]:text-ink aria-[current=step]:underline aria-[current=step]:decoration-2 aria-[current=step]:decoration-line"
                 >
                   {section.label}
                 </a>
@@ -700,10 +720,10 @@ export function StoryPage(): JSX.Element {
           </Chapter>
 
           <Chapter section={sectionById("changes")} pace="tight">
+            <QuestionLabel number={5} question={fifthQuestion} />
             <Labeled label="Coordinator's advice">
               <Prose paragraphs={changes.intro} />
             </Labeled>
-            <QuestionLabel number={5} question={fifthQuestion} />
             <ol className="divide-y divide-rule border-rule border-t">
               {changes.items.map((item, index) => (
                 <li
@@ -733,9 +753,8 @@ export function StoryPage(): JSX.Element {
 
           <Chapter section={sectionById("finish")} pace="steady">
             <Labeled label="Conclusion">
-              <Prose paragraphs={finish.conclusion} />
+              <Prose paragraphs={[...finish.conclusion, ...finish.why]} />
             </Labeled>
-            <Prose paragraphs={finish.why} />
             <Labeled label="Critical thinking">
               <Prose paragraphs={finish.criticalThinking} />
             </Labeled>
@@ -762,14 +781,17 @@ export function StoryPage(): JSX.Element {
               <p>{findings.figure.caption}</p>
             </div>
           </Chapter>
-          <footer className="flex flex-wrap items-center justify-between gap-4 border-rule border-t py-10 text-muted text-sm">
-            <a href="#start" className="font-semibold text-ink hover:underline">
-              {hero.title}
-            </a>
-            <span>{hero.byline}</span>
-          </footer>
         </main>
-        <aside aria-hidden="true" className="hidden lg:block">
+        <footer className="flex max-w-[40rem] lg:col-start-1 flex-wrap items-center justify-between gap-4 border-rule border-t py-10 text-muted text-sm">
+          <a href="#start" className="font-semibold text-ink hover:underline">
+            {hero.title}
+          </a>
+          <span>{hero.byline}</span>
+        </footer>
+        <aside
+          aria-hidden="true"
+          className="hidden lg:col-start-2 lg:row-start-1 lg:block"
+        >
           <div className="sticky top-24 h-[min(calc(100svh-8rem),40rem)]">
             <DonationLine
               orientation="vertical"
