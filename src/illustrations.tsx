@@ -303,7 +303,10 @@ export function CheckBeforeYouGive(): JSX.Element {
     { label: "missing parts", icon: <MissingPartIcon /> },
   ];
   return (
-    <ul aria-hidden="true" className="flex flex-wrap gap-x-12 gap-y-6">
+    <ul
+      aria-hidden="true"
+      className="grid gap-y-5 sm:flex sm:flex-wrap sm:gap-x-12 sm:gap-y-6"
+    >
       {checks.map((check) => (
         <li key={check.label} className="flex items-center gap-4">
           {check.icon}

@@ -234,7 +234,7 @@ function Chapter({
     >
       <h2
         id={`${section.id}-title`}
-        className={`text-balance font-bold text-ink tracking-[-0.035em] ${classes.title}`}
+        className={`scroll-mt-32 text-balance font-bold text-ink tracking-[-0.035em] md:scroll-mt-36 ${classes.title}`}
       >
         {section.label}
       </h2>
@@ -436,13 +436,17 @@ function NumberedList({
 
 function Labeled({
   label,
+  ruled = true,
   children,
 }: {
   readonly label: string;
+  readonly ruled?: boolean;
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <div className="grid gap-3 border-rule border-t pt-6 md:grid-cols-[10rem_1fr] md:gap-8">
+    <div
+      className={`grid gap-3 ${ruled ? "border-rule border-t pt-6" : ""} md:grid-cols-[11.5rem_1fr] md:gap-8`}
+    >
       <h3 className="font-semibold text-ink">{label}</h3>
       {children}
     </div>
@@ -520,10 +524,10 @@ function SectionMenu({ active }: { readonly active: number }): JSX.Element {
           {SECTIONS.slice(1).map((section, index) => (
             <li key={section.id}>
               <a
-                href={`#${section.id}`}
+                href={`#${section.id}-title`}
                 onClick={closeMenu}
-                aria-current={index + 1 === active ? "step" : undefined}
-                className="block rounded-md px-3 py-2.5 text-muted transition-colors hover:bg-rule/40 hover:text-ink aria-[current=step]:font-semibold aria-[current=step]:text-ink"
+                aria-current={index + 1 === active ? "location" : undefined}
+                className="block rounded-md px-3 py-2.5 text-muted transition-colors hover:bg-rule/40 hover:text-ink aria-[current=location]:font-semibold aria-[current=location]:text-ink"
               >
                 {section.label}
               </a>
@@ -550,9 +554,9 @@ function ProgressHeader({ active }: { readonly active: number }): JSX.Element {
             {SECTIONS.slice(1).map((section, index) => (
               <li key={section.id}>
                 <a
-                  href={`#${section.id}`}
-                  aria-current={index + 1 === active ? "step" : undefined}
-                  className="text-muted underline-offset-[6px] transition-colors hover:text-ink aria-[current=step]:text-ink aria-[current=step]:underline aria-[current=step]:decoration-2 aria-[current=step]:decoration-line"
+                  href={`#${section.id}-title`}
+                  aria-current={index + 1 === active ? "location" : undefined}
+                  className="text-muted underline-offset-[6px] transition-colors hover:text-ink aria-[current=location]:text-ink aria-[current=location]:underline aria-[current=location]:decoration-2 aria-[current=location]:decoration-line"
                 >
                   {section.label}
                 </a>
@@ -646,7 +650,7 @@ export function StoryPage(): JSX.Element {
   return (
     <div className="min-h-dvh bg-ground font-sans text-ink selection:bg-line selection:text-white">
       <a
-        href="#problem"
+        href="#start"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-30 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
       >
         Skip to the story
@@ -742,9 +746,9 @@ export function StoryPage(): JSX.Element {
               />
               <BenefitRoute />
             </div>
-            <div className="space-y-4">
+            <div className="space-y-4 border-rule border-t pt-6">
               <QuestionLabel number={4} question={fourthQuestion} />
-              <Labeled label="Limits">
+              <Labeled label="Limits" ruled={false}>
                 <div className="space-y-6">
                   <Prose paragraphs={sides.limits} />
                   <StorageFull />
@@ -758,16 +762,18 @@ export function StoryPage(): JSX.Element {
           </Chapter>
 
           <Chapter section={sectionById("changes")} pace="tight">
-            <QuestionLabel number={5} question={fifthQuestion} />
-            <Labeled label="Coordinator's advice">
-              <Prose paragraphs={changes.intro} />
-            </Labeled>
+            <div className="space-y-4 border-rule border-t pt-6">
+              <QuestionLabel number={5} question={fifthQuestion} />
+              <Labeled label="Coordinator's advice" ruled={false}>
+                <Prose paragraphs={changes.intro} />
+              </Labeled>
+            </div>
             <ChangesRoute />
             <ol className="divide-y divide-rule border-rule border-t">
               {changes.items.map((item, index) => (
                 <li
                   key={item.label}
-                  className="grid gap-2 py-6 md:grid-cols-[10rem_1fr] md:gap-8"
+                  className="grid gap-2 py-6 md:grid-cols-[11.5rem_1fr] md:gap-8"
                 >
                   <h3 className="grid grid-cols-[1.5rem_1fr] font-semibold text-ink text-xl tracking-tight">
                     <span
