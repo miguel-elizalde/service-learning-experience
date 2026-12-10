@@ -40,7 +40,7 @@ const SECTIONS: readonly Section[] = [
   { id: "sides", label: "Every side" },
   { id: "changes", label: "What I'd change" },
   { id: "finish", label: "Finish line" },
-  { id: "sources", label: "Sources" },
+  { id: "sources", label: "References" },
 ];
 
 const JOURNEY: readonly JourneyStop[] = [
@@ -595,15 +595,29 @@ function ReferenceLine({
               <a
                 key={part.href}
                 href={part.href}
-                className="text-ink underline decoration-rule underline-offset-4 [overflow-wrap:anywhere] hover:decoration-ink"
+                className="text-ink underline decoration-rule underline-offset-4 hover:decoration-ink"
               >
-                {part.href}
+                <BreakableUrl href={part.href} />
               </a>
             );
           default:
             return assertNever(part);
         }
       })}
+    </>
+  );
+}
+
+function BreakableUrl({ href }: { readonly href: string }): JSX.Element {
+  const pieces = href.split(/(?<=[/.])/u);
+  return (
+    <>
+      {pieces.map((piece, index) => (
+        <span key={`${index}-${piece}`}>
+          {piece}
+          {index < pieces.length - 1 ? <wbr /> : null}
+        </span>
+      ))}
     </>
   );
 }

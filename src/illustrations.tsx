@@ -8,18 +8,22 @@ interface RouteStop {
 interface RouteTag {
   readonly x: number;
   readonly text: string;
+  readonly pointsTo: number;
   readonly note?: string;
 }
 
 const ROUTE_STOPS: readonly RouteStop[] = [
   { label: "Stores", x: 24 },
-  { label: "Pickup", x: 112 },
-  { label: "Sort", x: 200 },
-  { label: "Storage", x: 288 },
-  { label: "Families", x: 376 },
+  { label: "Pickup", x: 106 },
+  { label: "Sort", x: 188 },
+  { label: "Storage", x: 270 },
+  { label: "Families", x: 380 },
 ];
 
-const LINE_Y = 60;
+const LINE_Y = 64;
+const TAG_Y = 18;
+const TAG_RADIUS = 13;
+const LABEL_CLASS = "font-semibold text-[17px]";
 
 function stopAnchor(index: number): "start" | "middle" | "end" {
   if (index === 0) {
@@ -35,97 +39,107 @@ function stopLabelX(stop: RouteStop, index: number): number {
   return index === ROUTE_STOPS.length - 1 ? stop.x + 10 : stop.x;
 }
 
+function IllustrationLabel({ text }: { readonly text: string }): JSX.Element {
+  return <p className="font-semibold text-ink text-sm">{text}</p>;
+}
+
 function TaggedRoute({
+  label,
   tags,
 }: {
+  readonly label: string;
   readonly tags: readonly RouteTag[];
 }): JSX.Element {
   return (
-    <svg
-      viewBox="0 0 400 96"
-      aria-hidden="true"
-      className="h-auto w-full max-w-[28rem] overflow-visible"
-    >
-      <line
-        x1={ROUTE_STOPS[0]?.x}
-        x2={ROUTE_STOPS.at(-1)?.x}
-        y1={LINE_Y}
-        y2={LINE_Y}
-        className="stroke-line"
-        strokeWidth={3}
-        strokeLinecap="round"
-      />
-      {ROUTE_STOPS.map((stop, index) => {
-        const slow = stop.label === "Sort";
-        return (
-          <g key={stop.label}>
+    <div aria-hidden="true" className="space-y-3">
+      <IllustrationLabel text={label} />
+      <svg
+        viewBox="0 0 400 100"
+        className="h-auto w-full max-w-[26rem] overflow-visible"
+      >
+        <line
+          x1={ROUTE_STOPS[0]?.x}
+          x2={ROUTE_STOPS.at(-1)?.x}
+          y1={LINE_Y}
+          y2={LINE_Y}
+          className="stroke-ink"
+          strokeWidth={2}
+          strokeLinecap="round"
+        />
+        {ROUTE_STOPS.map((stop, index) => {
+          const slow = stop.label === "Sort";
+          return (
+            <g key={stop.label}>
+              <circle
+                cx={stop.x}
+                cy={LINE_Y}
+                r={slow ? 9 : 6}
+                strokeWidth={slow ? 3 : 2}
+                className={
+                  slow ? "fill-line stroke-line" : "fill-ground stroke-ink"
+                }
+              />
+              <text
+                x={stopLabelX(stop, index)}
+                y={LINE_Y + 32}
+                textAnchor={stopAnchor(index)}
+                className={`${LABEL_CLASS} ${slow ? "fill-line" : "fill-ink"}`}
+              >
+                {stop.label}
+              </text>
+            </g>
+          );
+        })}
+        {tags.map((tag) => (
+          <g key={`${tag.x}-${tag.text}`}>
+            <line
+              x1={tag.x}
+              x2={tag.pointsTo}
+              y1={TAG_Y + TAG_RADIUS}
+              y2={LINE_Y - 11}
+              className="stroke-rule"
+              strokeWidth={1.5}
+              strokeLinecap="round"
+            />
             <circle
-              cx={stop.x}
-              cy={LINE_Y}
-              r={slow ? 9 : 6}
-              strokeWidth={3}
-              className={
-                slow ? "fill-line stroke-line" : "fill-ground stroke-line"
-              }
+              cx={tag.x}
+              cy={TAG_Y}
+              r={TAG_RADIUS}
+              strokeWidth={2}
+              className="fill-ground stroke-ink"
             />
             <text
-              x={stopLabelX(stop, index)}
-              y={LINE_Y + 30}
-              textAnchor={stopAnchor(index)}
-              className={`font-semibold text-[15px] ${slow ? "fill-line" : "fill-ink"}`}
+              x={tag.x}
+              y={TAG_Y + 6}
+              textAnchor="middle"
+              className={`fill-ink tabular-nums ${LABEL_CLASS}`}
             >
-              {stop.label}
+              {tag.text}
             </text>
+            {tag.note === undefined ? null : (
+              <text
+                x={tag.x + TAG_RADIUS + 6}
+                y={TAG_Y + 6}
+                className={`fill-ink ${LABEL_CLASS}`}
+              >
+                {tag.note}
+              </text>
+            )}
           </g>
-        );
-      })}
-      {tags.map((tag) => (
-        <g key={`${tag.x}-${tag.text}`}>
-          <line
-            x1={tag.x}
-            x2={tag.x}
-            y1={30}
-            y2={LINE_Y - 12}
-            className="stroke-rule"
-            strokeWidth={1.5}
-          />
-          <circle
-            cx={tag.x}
-            cy={18}
-            r={12}
-            strokeWidth={2}
-            className="fill-ground stroke-ink"
-          />
-          <text
-            x={tag.x}
-            y={23}
-            textAnchor="middle"
-            className="fill-ink font-semibold text-[15px] tabular-nums"
-          >
-            {tag.text}
-          </text>
-          {tag.note === undefined ? null : (
-            <text
-              x={tag.x + 18}
-              y={23}
-              className="fill-ink font-semibold text-[15px]"
-            >
-              {tag.note}
-            </text>
-          )}
-        </g>
-      ))}
-    </svg>
+        ))}
+      </svg>
+    </div>
   );
 }
 
 export function BenefitRoute(): JSX.Element {
   return (
     <TaggedRoute
+      label="Who benefits most"
       tags={[
-        { x: 376, text: "1" },
-        { x: 200, text: "2", note: "Volunteers" },
-        { x: 24, text: "3" },
+        { x: 380, text: "1", pointsTo: 380 },
+        { x: 188, text: "2", pointsTo: 188, note: "Volunteers" },
+        { x: 24, text: "3", pointsTo: 24 },
       ]}
     />
   );
@@ -134,49 +148,59 @@ export function BenefitRoute(): JSX.Element {
 export function ChangesRoute(): JSX.Element {
   return (
     <TaggedRoute
+      label="Where each change helps"
       tags={[
-        { x: 98, text: "1" },
-        { x: 126, text: "4" },
-        { x: 200, text: "3" },
-        { x: 376, text: "2" },
+        { x: 88, text: "1", pointsTo: 106 },
+        { x: 124, text: "4", pointsTo: 106 },
+        { x: 188, text: "3", pointsTo: 188 },
+        { x: 380, text: "2", pointsTo: 380 },
       ]}
     />
   );
 }
 
+function storagePath(x: number, width: number): string {
+  const middle = x + width / 2;
+  return `M ${x} 26 L ${middle} 8 L ${x + width} 26 L ${x + width} 76 L ${x} 76 Z`;
+}
+
 export function StorageFull(): JSX.Element {
-  const full = [
-    { x: 8, label: "Before" },
-    { x: 92, label: "Before" },
-    { x: 176, label: "This time" },
-  ];
+  const width = 64;
+  const full = [4, 80, 156];
   return (
     <svg
-      viewBox="0 0 400 118"
+      viewBox="0 0 400 124"
       aria-hidden="true"
-      className="h-auto w-full max-w-[28rem] overflow-visible"
+      className="h-auto w-full max-w-[26rem] overflow-visible"
     >
-      {full.map((box) => (
-        <g key={`${box.x}`}>
-          <path
-            d={`M ${box.x} 26 L ${box.x + 36} 8 L ${box.x + 72} 26 L ${box.x + 72} 76 L ${box.x} 76 Z`}
-            className="fill-ink stroke-ink"
-            strokeWidth={2}
-            strokeLinejoin="round"
-          />
-          <text
-            x={box.x + 36}
-            y={98}
-            textAnchor="middle"
-            className="fill-ink font-semibold text-[15px]"
-          >
-            {box.label}
-          </text>
-        </g>
+      {full.map((x) => (
+        <path
+          key={`${x}`}
+          d={storagePath(x, width)}
+          className="fill-ink stroke-ink"
+          strokeWidth={2}
+          strokeLinejoin="round"
+        />
       ))}
+      <text
+        x={74}
+        y={100}
+        textAnchor="middle"
+        className={`fill-ink ${LABEL_CLASS}`}
+      >
+        Last two times
+      </text>
+      <text
+        x={188}
+        y={100}
+        textAnchor="middle"
+        className={`fill-ink ${LABEL_CLASS}`}
+      >
+        This time
+      </text>
       <line
-        x1={258}
-        x2={290}
+        x1={230}
+        x2={258}
         y1={46}
         y2={46}
         className="stroke-ink"
@@ -184,31 +208,31 @@ export function StorageFull(): JSX.Element {
         strokeLinecap="round"
       />
       <path
-        d="M 284 40 L 292 46 L 284 52"
+        d="M 252 40 L 260 46 L 252 52"
         className="fill-none stroke-ink"
         strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
-        d="M 300 26 L 346 8 L 392 26 L 392 76 L 300 76 Z"
-        className="fill-none stroke-muted [stroke-dasharray:5_4]"
+        d={storagePath(270, 112)}
+        className="fill-none stroke-muted"
         strokeWidth={2}
         strokeLinejoin="round"
       />
       <text
-        x={346}
-        y={98}
+        x={326}
+        y={100}
         textAnchor="middle"
-        className="fill-muted font-semibold text-[15px]"
+        className={`fill-muted ${LABEL_CLASS}`}
       >
         another person's
       </text>
       <text
-        x={346}
-        y={114}
+        x={326}
+        y={120}
         textAnchor="middle"
-        className="fill-muted font-semibold text-[15px]"
+        className={`fill-muted ${LABEL_CLASS}`}
       >
         garage
       </text>
@@ -216,20 +240,20 @@ export function StorageFull(): JSX.Element {
   );
 }
 
+const SHIRT_PATH =
+  "M 14 5 L 7 9 L 2 18 L 9 22 L 11 19 L 11 40 L 33 40 L 33 19 L 35 22 L 42 18 L 37 9 L 30 5 C 28 9, 16 9, 14 5 Z";
+
 function StainIcon(): JSX.Element {
   return (
-    <svg viewBox="0 0 44 44" aria-hidden="true" className="size-11">
-      <rect
-        x={3}
-        y={3}
-        width={38}
-        height={38}
-        rx={4}
+    <svg viewBox="0 0 44 44" aria-hidden="true" className="size-14">
+      <path
+        d={SHIRT_PATH}
         className="fill-none stroke-ink"
         strokeWidth={2.5}
+        strokeLinejoin="round"
       />
       <path
-        d="M 18 14 C 24 10, 31 15, 29 21 C 33 25, 28 32, 22 30 C 16 34, 11 27, 14 22 C 11 18, 14 14, 18 14 Z"
+        d="M 20 20 C 25 17, 30 21, 28 26 C 31 30, 26 35, 21 32 C 16 35, 13 29, 16 26 C 14 22, 16 19, 20 20 Z"
         className="fill-ink"
       />
     </svg>
@@ -238,10 +262,15 @@ function StainIcon(): JSX.Element {
 
 function HoleIcon(): JSX.Element {
   return (
-    <svg viewBox="0 0 44 44" aria-hidden="true" className="size-11">
-      <rect x={3} y={3} width={38} height={38} rx={4} className="fill-ink" />
+    <svg viewBox="0 0 44 44" aria-hidden="true" className="size-14">
       <path
-        d="M 15 17 L 19 14 L 22 16 L 26 13 L 29 17 L 31 21 L 29 24 L 31 28 L 26 31 L 22 29 L 18 31 L 14 27 L 15 23 L 12 20 Z"
+        d={SHIRT_PATH}
+        className="fill-ink stroke-ink"
+        strokeWidth={2.5}
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 18 22 L 21 20 L 23 22 L 26 21 L 27 25 L 29 27 L 26 29 L 26 32 L 22 31 L 19 33 L 18 29 L 15 27 L 17 25 Z"
         className="fill-ground"
       />
     </svg>
@@ -250,7 +279,7 @@ function HoleIcon(): JSX.Element {
 
 function MissingPartIcon(): JSX.Element {
   return (
-    <svg viewBox="0 0 44 44" aria-hidden="true" className="size-11">
+    <svg viewBox="0 0 44 44" aria-hidden="true" className="size-14">
       <rect x={4} y={4} width={16} height={16} rx={2} className="fill-ink" />
       <rect x={24} y={4} width={16} height={16} rx={2} className="fill-ink" />
       <rect x={4} y={24} width={16} height={16} rx={2} className="fill-ink" />
@@ -274,11 +303,11 @@ export function CheckBeforeYouGive(): JSX.Element {
     { label: "missing parts", icon: <MissingPartIcon /> },
   ];
   return (
-    <ul aria-hidden="true" className="flex flex-wrap gap-x-10 gap-y-4">
+    <ul aria-hidden="true" className="flex flex-wrap gap-x-12 gap-y-6">
       {checks.map((check) => (
-        <li key={check.label} className="flex items-center gap-3">
+        <li key={check.label} className="flex items-center gap-4">
           {check.icon}
-          <span className="font-semibold text-base text-ink">
+          <span className="font-semibold text-ink text-xl tracking-tight">
             {check.label}
           </span>
         </li>
@@ -294,7 +323,7 @@ export function ThrownOutHalved(): JSX.Element {
   ];
   return (
     <div aria-hidden="true" className="space-y-3">
-      <p className="font-semibold text-ink text-sm">Donations thrown out</p>
+      <IllustrationLabel text="Donations thrown out" />
       <dl className="space-y-4">
         {rows.map((row) => (
           <div
