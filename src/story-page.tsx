@@ -727,9 +727,13 @@ export function StoryPage(): JSX.Element {
             </div>
             <div className="space-y-5">
               <QuestionLabel number={2} question={secondQuestion} />
-              <Prose
-                paragraphs={[...findings.interview, ...findings.research]}
-              />
+              <div>
+                <Prose paragraphs={findings.interview} />
+                <p className="mt-3 text-muted text-sm leading-relaxed">
+                  {findings.interviewNote}
+                </p>
+              </div>
+              <Prose paragraphs={findings.research} />
             </div>
             <div className="space-y-6">
               <QuestionLabel number={3} question={thirdQuestion} />
