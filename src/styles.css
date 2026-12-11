@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant short (@media (max-height: 480px) and (width < 64rem));
+
 @font-face {
   font-family: "Schibsted Grotesk";
   font-style: normal;
@@ -42,7 +44,7 @@ figcaption {
 @keyframes drop {
   from {
     opacity: 0;
-    translate: 0 -3rem;
+    translate: 0 -1rem;
   }
 }
 
