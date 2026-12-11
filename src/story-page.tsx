@@ -807,7 +807,7 @@ export function StoryPage(): JSX.Element {
             <Labeled label="Critical thinking">
               <Prose paragraphs={[...finish.criticalThinking, ...finish.why]} />
             </Labeled>
-            <div className="space-y-6 border-rule border-t pt-6 md:mt-16">
+            <div className="mt-8 space-y-6 border-rule border-t pt-6 md:mt-16">
               <h3 className="font-semibold text-ink">Call to action</h3>
               <CallToAction paragraphs={finish.callToAction} />
               <div className="mt-10">
