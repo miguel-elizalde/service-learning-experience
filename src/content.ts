@@ -96,6 +96,7 @@ export interface Findings {
   bags: BagCount;
   bagsText: readonly string[];
   interview: readonly string[];
+  interviewNote: string;
   research: readonly string[];
   hours: readonly HoursEntry[];
   hoursText: readonly string[];
@@ -111,6 +112,7 @@ export const findings: Findings = {
   interview: [
     "To answer my second question, I talked to a project coordinator at GOTH. She told me that some things get thrown away no matter what, like underwear, torn clothes, and really dirty clothes (personal communication, November 4, 2026). She also told me that second-hand and thrift stores tend to donate a lot at one time. That is great, but it is also a lot of work for organizations like GOTH.",
   ],
+  interviewNote: "Name withheld for privacy.",
   research: [
     "This problem is not unique to GOTH. Researchers have found that donations a charity can’t use cost extra time and money to sort and dispose of (De La Torre Pacheco et al., 2023).",
   ],
