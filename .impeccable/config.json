@@ -44,5 +44,6 @@
         "reason": "Claude: SVG viewBox units for illustration tag numbers below sm (renders about 14px at 320); documented in DESIGN.md Illustration label"
       }
     ]
-  }
+  },
+  "buildPath": "code"
 }
